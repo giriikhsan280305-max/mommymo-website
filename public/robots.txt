@@ -1,0 +1,5 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://mommymo.vercel.app/sitemap-index.xml
+

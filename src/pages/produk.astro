@@ -1,0 +1,201 @@
+---
+// src/pages/produk.astro
+import Layout from '../layouts/Layout.astro';
+import Breadcrumbs from '../components/Breadcrumbs.astro';
+
+const breadcrumbs = [
+  { label: 'Kremesan Momacy' },
+];
+
+const seoDescription = 'Kremesan Momacy: Taburan krispi kaldu asli tanpa pengawet & non-MSG. Solusi ampuh atasi anak balita GTM agar waktu makan lahap dan bergizi!';
+
+const products = [
+  {
+    name: 'Kremesan Momacy Original Ayam Kampung',
+    desc: 'Dibuat dari ekstraksi kaldu ayam kampung murni dengan rempah nusantara lembut. Cita rasa gurih alami yang disukai bayi sejak usia 8 bulan ke atas.',
+    price: 'Rp 32.000',
+    tag: 'Paling Laris 🔥',
+    badgeColor: 'bg-brand-pink-300 text-white',
+    image: 'https://images.unsplash.com/photo-1584824486509-112e4181ff6b?q=80&w=800&auto=format&fit=crop',
+  },
+  {
+    name: 'Kremesan Momacy Rasa Keju Cheddar Asli',
+    desc: 'Kombinasi kaldu ayam gurih dengan taburan keju cheddar tinggi kalsium. Memberikan aroma harum menggugah selera untuk balita yang suka tekstur cheesy.',
+    price: 'Rp 35.000',
+    tag: 'Favorit Balita 🧀',
+    badgeColor: 'bg-amber-400 text-stone-900',
+    image: 'https://images.unsplash.com/photo-1555939594-58d7cb561ad1?q=80&w=800&auto=format&fit=crop',
+  },
+  {
+    name: 'Paket Bunda Hemat (Isi 3 Toples Mix)',
+    desc: 'Kombinasi 2 Original Ayam Kampung + 1 Rasa Keju Cheddar dengan pouch ziplock kedap udara. Solusi stok praktis persediaan makan si kecil selama sebulan.',
+    price: 'Rp 92.000',
+    tag: 'Hemat 15% 🏷️',
+    badgeColor: 'bg-emerald-500 text-white',
+    image: 'https://images.unsplash.com/photo-1594824813583-9b168673f8e6?q=80&w=800&auto=format&fit=crop',
+  },
+];
+
+const testimonials = [
+  {
+    name: 'Bunda Aurel (Mama El, 14 bulan)',
+    quote: 'Anakku sempat GTM 2 minggu berturut-turut karena tumbuh gigi. Pas ditaburin Kremesan Momacy di atas bubur timnya, langsung habis sepiring tanpa drama!',
+    rating: '⭐⭐⭐⭐⭐',
+  },
+  {
+    name: 'Bunda Clarissa (Mama Kenzo, 2.5 tahun)',
+    quote: 'Suka banget karena non-MSG dan gak bikin anak batuk. Gurihnya pas buat anak balita, teksturnya juga lembut gampang dikunyah.',
+    rating: '⭐⭐⭐⭐⭐',
+  },
+  {
+    name: 'Bunda Rini (Mama Alika, 9 bulan)',
+    quote: 'Packaging-nya higienis, kedap udara, praktis banget dibawa pas traveling bareng keluarga. Si kecil selalu lahap makannya!',
+    rating: '⭐⭐⭐⭐⭐',
+  },
+];
+---
+
+<Layout
+  title="Kremesan Momacy | Kremesan Bergizi Non-MSG Sahabat Makan Balita"
+  description={seoDescription}
+  canonical="/produk"
+>
+  <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10 md:py-16">
+    <Breadcrumbs items={breadcrumbs} />
+
+    <!-- Hero Header -->
+    <div class="text-center max-w-3xl mx-auto my-10">
+      <span class="text-xs font-bold text-brand-pink-300 dark:text-brand-pink-200 uppercase tracking-widest bg-brand-pink-100 dark:bg-stone-800 px-3.5 py-1.5 rounded-full">
+        Produk Unggulan Mommymo
+      </span>
+      <h1 class="text-3xl sm:text-4xl md:text-5xl font-extrabold font-display text-brand-brown-800 dark:text-white mt-4 mb-4">
+        Kremesan Momacy: Gurih Renyah, Alami & Bernutrisi
+      </h1>
+      <p class="text-base sm:text-lg text-brand-brown-600 dark:text-stone-300 leading-relaxed">
+        Temukan Kremesan Momacy dan buat waktu makan si kecil lebih menyenangkan! Tanpa MSG tajam, tanpa pewarna, dan diproses dengan minyak baru higienis.
+      </p>
+    </div>
+
+    <!-- Product Grid -->
+    <div class="grid grid-cols-1 md:grid-cols-3 gap-8 my-14">
+      {products.map((item) => (
+        <div class="bg-white dark:bg-stone-800 rounded-3xl overflow-hidden border border-brand-pink-100 dark:border-stone-700 shadow-soft hover:shadow-warm transition-all flex flex-col justify-between group">
+          <div class="relative h-56 overflow-hidden">
+            <img
+              src={item.image}
+              alt={`${item.name} - kremesan momacy`}
+              loading="lazy"
+              class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
+            />
+            <span class={`absolute top-3 right-3 text-xs font-bold px-3 py-1 rounded-full shadow-md ${item.badgeColor}`}>
+              {item.tag}
+            </span>
+          </div>
+
+          <div class="p-6 flex flex-col flex-grow justify-between">
+            <div>
+              <h3 class="text-xl font-bold font-display text-brand-brown-800 dark:text-white mb-2">
+                {item.name}
+              </h3>
+              <p class="text-sm text-brand-brown-600 dark:text-stone-300 leading-relaxed mb-4">
+                {item.desc}
+              </p>
+            </div>
+
+            <div>
+              <div class="flex items-baseline justify-between pt-4 border-t border-brand-pink-50 dark:border-stone-700 mb-4">
+                <span class="text-xs text-brand-brown-400 dark:text-stone-400">Harga Satuan</span>
+                <span class="text-2xl font-bold font-display text-brand-brown-800 dark:text-brand-pink-200">
+                  {item.price}
+                </span>
+              </div>
+
+              <div class="space-y-2">
+                <a
+                  href="https://shopee.co.id"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  class="w-full inline-flex items-center justify-center gap-2 bg-gradient-to-r from-brand-pink-300 to-brand-peach-200 text-brand-brown-800 font-bold px-4 py-2.5 rounded-full text-sm hover:opacity-90 shadow-sm transition-all"
+                >
+                  <span>Beli di Shopee</span>
+                  <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14 5l7 7m0 0l-7 7m7-7H3"/>
+                  </svg>
+                </a>
+                <a
+                  href="https://wa.me/?text=Halo%20Mommymo,%20saya%20mau%20order%20Kremesan%20Momacy"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  class="w-full inline-flex items-center justify-center gap-2 bg-white dark:bg-stone-700 text-brand-brown-800 dark:text-white font-semibold px-4 py-2 rounded-full text-xs border border-brand-pink-200 dark:border-stone-600 hover:bg-brand-cream-50 transition-colors"
+                >
+                  💬 Pesan via WhatsApp
+                </a>
+              </div>
+            </div>
+          </div>
+        </div>
+      ))}
+    </div>
+
+    <!-- Sertifikasi & Keunggulan Produk -->
+    <div class="bg-brand-cream-100 dark:bg-stone-800/80 rounded-3xl p-8 sm:p-12 border border-brand-pink-100 dark:border-stone-700 my-16">
+      <h2 class="text-2xl sm:text-3xl font-bold font-display text-brand-brown-800 dark:text-white text-center mb-8">
+        Standar Kualitas & Keamanan Pangan Mommymo
+      </h2>
+
+      <div class="grid grid-cols-2 sm:grid-cols-4 gap-6 text-center">
+        <div class="p-4 bg-white dark:bg-stone-900 rounded-2xl shadow-sm">
+          <div class="text-3xl mb-2">🍗</div>
+          <p class="font-bold text-sm text-brand-brown-800 dark:text-white">Sari Kaldu Asli</p>
+          <p class="text-xs text-brand-brown-500 dark:text-stone-400 mt-1">Tanpa perisa artifisial</p>
+        </div>
+
+        <div class="p-4 bg-white dark:bg-stone-900 rounded-2xl shadow-sm">
+          <div class="text-3xl mb-2">🌿</div>
+          <p class="font-bold text-sm text-brand-brown-800 dark:text-white">Non-MSG Berlebih</p>
+          <p class="text-xs text-brand-brown-500 dark:text-stone-400 mt-1">Aman untuk ginjal anak</p>
+        </div>
+
+        <div class="p-4 bg-white dark:bg-stone-900 rounded-2xl shadow-sm">
+          <div class="text-3xl mb-2">🛡️</div>
+          <p class="font-bold text-sm text-brand-brown-800 dark:text-white">100% Halal</p>
+          <p class="text-xs text-brand-brown-500 dark:text-stone-400 mt-1">Tersertifikasi resmi</p>
+        </div>
+
+        <div class="p-4 bg-white dark:bg-stone-900 rounded-2xl shadow-sm">
+          <div class="text-3xl mb-2">💧</div>
+          <p class="font-bold text-sm text-brand-brown-800 dark:text-white">Teknik Tiris Minyak</p>
+          <p class="text-xs text-brand-brown-500 dark:text-stone-400 mt-1">Kering, renyah, tidak tengik</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- Testimoni Bunda -->
+    <div class="my-16">
+      <div class="text-center max-w-2xl mx-auto mb-12">
+        <h2 class="text-2xl sm:text-3xl font-bold font-display text-brand-brown-800 dark:text-white mb-2">
+          Kata Bunda yang Sudah Mencoba
+        </h2>
+        <p class="text-sm text-brand-brown-600 dark:text-stone-300">
+          Kisah nyata kepuasan para bunda saat si kecil kembali lahap makan bersama Kremesan Momacy.
+        </p>
+      </div>
+
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+        {testimonials.map((testi) => (
+          <div class="bg-white dark:bg-stone-800 p-6 rounded-3xl border border-brand-pink-100 dark:border-stone-700 shadow-soft">
+            <div class="text-sm mb-3">{testi.rating}</div>
+            <p class="text-sm text-brand-brown-700 dark:text-stone-200 italic leading-relaxed mb-4">
+              "{testi.quote}"
+            </p>
+            <p class="text-xs font-bold text-brand-brown-800 dark:text-brand-pink-200">
+              {testi.name}
+            </p>
+          </div>
+        ))}
+      </div>
+    </div>
+
+  </div>
+</Layout>
+

@@ -1,0 +1,98 @@
+---
+export interface Props {
+  title?: string;
+  description?: string;
+  image?: string;
+  canonical?: string;
+  type?: 'website' | 'article';
+  author?: string;
+  publishedTime?: string;
+  modifiedTime?: string;
+  tags?: string[];
+  schema?: Record<string, any> | Array<Record<string, any>>;
+}
+
+const {
+  title = 'Mommymo | Panduan MPASI, Gizi Balita & Kremesan Momacy',
+  description = 'Mommymo adalah media terpercaya seputar tips MPASI, variasi makanan balita, dan asupan gizi anak. Temukan Kremesan Momacy agar waktu makan si kecil lebih lahap dan menyenangkan!',
+  image = 'https://images.unsplash.com/photo-1594824813583-9b168673f8e6?q=80&w=1200&auto=format&fit=crop',
+  canonical = Astro.url.href,
+  type = 'website',
+  author = 'Mommymo Parenting & Nutrition Team',
+  publishedTime,
+  modifiedTime,
+  tags = [],
+  schema,
+} = Astro.props;
+
+const siteUrl = 'https://mommymo.vercel.app';
+const formattedCanonical = canonical.startsWith('http') ? canonical : `${siteUrl}${canonical}`;
+const formattedImage = image.startsWith('http') ? image : `${siteUrl}${image}`;
+
+// Default Schema: Organization
+const defaultOrgSchema = {
+  '@context': 'https://schema.org',
+  '@type': 'Organization',
+  name: 'Mommymo',
+  url: siteUrl,
+  logo: `${siteUrl}/favicon.svg`,
+  description: 'Media edukasi panduan MPASI, gizi anak, dan produk nutrisi ramah anak Kremesan Momacy.',
+  sameAs: [
+    'https://instagram.com/mommymo.id',
+    'https://shopee.co.id/kremesanmomacy',
+    'https://tokopedia.com/kremesanmomacy',
+  ],
+};
+
+const finalSchemas = schema ? (Array.isArray(schema) ? [defaultOrgSchema, ...schema] : [defaultOrgSchema, schema]) : [defaultOrgSchema];
+---
+
+<!-- Technical SEO & Meta Tags Dasar -->
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1" />
+<title>{title}</title>
+<meta name="description" content={description.slice(0, 160)} />
+<meta name="author" content={author} />
+<link rel="canonical" href={formattedCanonical} />
+<link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+
+<!-- Preconnect Google Fonts untuk Optimasi Core Web Vitals -->
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+
+<!-- Open Graph / Facebook -->
+<meta property="og:type" content={type} />
+<meta property="og:url" content={formattedCanonical} />
+<meta property="og:title" content={title} />
+<meta property="og:description" content={description.slice(0, 160)} />
+<meta property="og:image" content={formattedImage} />
+<meta property="og:site_name" content="Mommymo" />
+<meta property="og:locale" content="id_ID" />
+
+{type === 'article' && publishedTime && (
+  <meta property="article:published_time" content={publishedTime} />
+)}
+{type === 'article' && modifiedTime && (
+  <meta property="article:modified_time" content={modifiedTime} />
+)}
+{type === 'article' && author && (
+  <meta property="article:author" content={author} />
+)}
+{tags.map((tag) => (
+  <meta property="article:tag" content={tag} />
+))}
+
+<!-- Twitter Card -->
+<meta name="twitter:card" content="summary_large_image" />
+<meta name="twitter:url" content={formattedCanonical} />
+<meta name="twitter:title" content={title} />
+<meta name="twitter:description" content={description.slice(0, 160)} />
+<meta name="twitter:image" content={formattedImage} />
+<meta name="twitter:creator" content="@mommymo" />
+
+<!-- Structured Data (JSON-LD) -->
+{finalSchemas.map((sch) => (
+  <script type="application/ld+json" set:html={JSON.stringify(sch)} />
+))}
+

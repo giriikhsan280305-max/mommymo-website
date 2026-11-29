@@ -1,0 +1,290 @@
+---
+// src/pages/blog/[slug].astro
+import Layout from '../../layouts/Layout.astro';
+import Breadcrumbs from '../../components/Breadcrumbs.astro';
+import BlogCard from '../../components/BlogCard.astro';
+import { getAllPosts, getPostBlocks, getRelatedPosts } from '../../lib/notion';
+
+export async function getStaticPaths() {
+  const posts = await getAllPosts();
+  return posts.map((post) => ({
+    params: { slug: post.slug },
+    props: { post },
+  }));
+}
+
+const { post } = Astro.props;
+
+if (!post) {
+  return Astro.redirect('/blog');
+}
+
+// Ambil content blocks dari Notion
+const blocks = await getPostBlocks(post.id, post.slug);
+
+// Ambil 3 artikel terkait berdasarkan tags
+const relatedPosts = await getRelatedPosts(post.slug, post.tags, 3);
+
+// Format Tanggal
+const formattedDate = new Date(post.date).toLocaleDateString('id-ID', {
+  day: 'numeric',
+  month: 'long',
+  year: 'numeric',
+});
+
+// Breadcrumbs data
+const breadcrumbItems = [
+  { label: 'Blog', href: '/blog' },
+  { label: post.title },
+];
+
+const siteUrl = 'https://mommymo.vercel.app';
+const currentUrl = `${siteUrl}/blog/${post.slug}`;
+const coverAlt = `${post.title} - mommymo`;
+
+// Schema.org JSON-LD untuk Article dan BreadcrumbList
+const articleSchema = {
+  '@context': 'https://schema.org',
+  '@type': 'Article',
+  mainEntityOfPage: {
+    '@type': 'WebPage',
+    '@id': currentUrl,
+  },
+  headline: post.title,
+  description: post.excerpt.slice(0, 160),
+  image: [post.coverImage],
+  datePublished: post.date,
+  dateModified: post.date,
+  author: {
+    '@type': 'Person',
+    name: post.author,
+  },
+  publisher: {
+    '@type': 'Organization',
+    name: 'mommymo',
+    logo: {
+      '@type': 'ImageObject',
+      url: `${siteUrl}/favicon.svg`,
+    },
+  },
+};
+
+const breadcrumbSchema = {
+  '@context': 'https://schema.org',
+  '@type': 'BreadcrumbList',
+  itemListElement: [
+    {
+      '@type': 'ListItem',
+      position: 1,
+      name: 'Beranda',
+      item: siteUrl,
+    },
+    {
+      '@type': 'ListItem',
+      position: 2,
+      name: 'Blog',
+      item: `${siteUrl}/blog`,
+    },
+    {
+      '@type': 'ListItem',
+      position: 3,
+      name: post.title,
+      item: currentUrl,
+    },
+  ],
+};
+---
+
+<Layout
+  title={`${post.title} | mommymo`}
+  description={post.excerpt.slice(0, 160)}
+  image={post.coverImage}
+  canonical={`/blog/${post.slug}`}
+  type="article"
+  author={post.author}
+  publishedTime={post.date}
+  modifiedTime={post.date}
+  tags={post.tags}
+  schema={[articleSchema, breadcrumbSchema]}
+>
+  <article class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-8 md:py-12">
+    
+    <!-- Breadcrumb Nav -->
+    <Breadcrumbs items={breadcrumbItems} />
+
+    <!-- Article Header -->
+    <header class="my-6 md:my-8 text-center sm:text-left">
+      <!-- Tags List -->
+      <div class="flex flex-wrap items-center justify-center sm:justify-start gap-2 mb-4">
+        {post.tags.map((tag) => (
+          <span class="bg-brand-pink-100 dark:bg-stone-800 text-brand-brown-800 dark:text-brand-pink-200 text-xs font-bold px-3 py-1 rounded-full border border-brand-pink-200 dark:border-stone-700">
+            {tag}
+          </span>
+        ))}
+      </div>
+
+      <!-- Main Headline (H1) -->
+      <h1 class="text-2xl sm:text-4xl md:text-5xl font-extrabold font-display text-brand-brown-800 dark:text-white leading-tight mb-6">
+        {post.title}
+      </h1>
+
+      <!-- Meta Info: Author, Date, Reading Time -->
+      <div class="flex flex-wrap items-center justify-center sm:justify-start gap-4 text-xs sm:text-sm text-brand-brown-500 dark:text-stone-400 py-3 border-y border-brand-pink-100 dark:border-stone-800">
+        <div class="flex items-center gap-2">
+          <div class="w-8 h-8 rounded-full bg-brand-pink-200 dark:bg-stone-700 flex items-center justify-center font-bold text-brand-brown-800 dark:text-white text-xs">
+            👩‍⚕️
+          </div>
+          <div>
+            <span class="font-bold text-brand-brown-800 dark:text-stone-200">{post.author}</span>
+          </div>
+        </div>
+        <span>•</span>
+        <time datetime={post.date} class="flex items-center gap-1">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"/>
+          </svg>
+          {formattedDate}
+        </time>
+        <span>•</span>
+        <span class="flex items-center gap-1">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/>
+          </svg>
+          {post.readingTime}
+        </span>
+      </div>
+    </header>
+
+    <!-- Featured Cover Image with SEO Alt -->
+    <figure class="my-8 rounded-3xl overflow-hidden shadow-soft border border-brand-pink-100 dark:border-stone-800">
+      <img
+        src={post.coverImage}
+        alt={coverAlt}
+        loading="lazy"
+        decoding="async"
+        class="w-full h-72 sm:h-96 md:h-[480px] object-cover"
+      />
+      <figcaption class="text-xs text-center text-stone-500 dark:text-stone-400 py-2 bg-brand-cream-50 dark:bg-stone-800 italic">
+        {post.title} — Panduan MPASI & Gizi Mommymo
+      </figcaption>
+    </figure>
+
+    <!-- Excerpt / Highlight Box -->
+    <div class="bg-brand-cream-100/70 dark:bg-stone-800/60 p-6 rounded-2xl border-l-4 border-brand-peach-300 my-8">
+      <p class="text-base sm:text-lg font-medium text-brand-brown-700 dark:text-stone-200 leading-relaxed italic">
+        "{post.excerpt}"
+      </p>
+    </div>
+
+    <!-- Notion Content Blocks Renderer -->
+    <div class="notion-content text-base sm:text-lg leading-relaxed text-stone-700 dark:text-stone-200">
+      {blocks.map((block) => {
+        if (block.type === 'heading_1') {
+          return <h1>{block.content}</h1>;
+        }
+        if (block.type === 'heading_2') {
+          return <h2>{block.content}</h2>;
+        }
+        if (block.type === 'heading_3') {
+          return <h3>{block.content}</h3>;
+        }
+        if (block.type === 'paragraph') {
+          return <p>{block.content}</p>;
+        }
+        if (block.type === 'bulleted_list_item') {
+          return (
+            <ul class="list-disc list-inside space-y-1 mb-3">
+              <li>{block.content}</li>
+            </ul>
+          );
+        }
+        if (block.type === 'numbered_list_item') {
+          return (
+            <ol class="list-decimal list-inside space-y-1 mb-3">
+              <li>{block.content}</li>
+            </ol>
+          );
+        }
+        if (block.type === 'quote') {
+          return <blockquote>{block.content}</blockquote>;
+        }
+        if (block.type === 'code') {
+          return (
+            <pre>
+              <code>{block.content}</code>
+            </pre>
+          );
+        }
+        if (block.type === 'image') {
+          return (
+            <figure class="my-6">
+              <img
+                src={block.content}
+                alt={block.caption || `${post.title} ilustrasi konten - mommymo`}
+                loading="lazy"
+                decoding="async"
+                class="rounded-2xl shadow-soft w-full object-cover"
+              />
+              {block.caption && (
+                <figcaption class="text-center text-xs text-stone-500 dark:text-stone-400 mt-2 italic">
+                  {block.caption}
+                </figcaption>
+              )}
+            </figure>
+          );
+        }
+        return null;
+      })}
+    </div>
+
+    <!-- Banner In-Article CTA Kremesan Momacy -->
+    <div class="my-12 p-8 rounded-3xl bg-gradient-to-r from-brand-pink-100 via-brand-peach-100 to-brand-cream-100 dark:from-stone-800 dark:to-stone-900 border border-brand-pink-200 dark:border-stone-700 text-center">
+      <span class="text-3xl mb-3 inline-block">🥣</span>
+      <h3 class="text-2xl font-bold font-display text-brand-brown-800 dark:text-white mb-2">
+        Temukan Kremesan Momacy dan buat waktu makan si kecil lebih menyenangkan!
+      </h3>
+      <p class="text-sm text-brand-brown-600 dark:text-stone-300 max-w-xl mx-auto mb-6">
+        Kremesan ayam gurih non-MSG yang disukai anak. Tekstur krispi lembut yang merangsang anak mau makan lebih banyak nutrisi tanpa paksaan.
+      </p>
+      <a
+        href="/produk"
+        class="inline-flex items-center gap-2 bg-brand-brown-800 hover:bg-brand-brown-700 text-white font-bold px-7 py-3.5 rounded-full shadow-warm transition-transform hover:-translate-y-0.5 text-sm"
+      >
+        <span>Pesan Kremesan Momacy Sekarang</span>
+        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14 5l7 7m0 0l-7 7m7-7H3"/>
+        </svg>
+      </a>
+    </div>
+
+    <!-- Bagian Author Bio -->
+    <div class="p-6 rounded-2xl bg-white dark:bg-stone-800/80 border border-brand-pink-100 dark:border-stone-700 flex items-center gap-4 my-8">
+      <div class="w-14 h-14 rounded-full bg-brand-pink-100 dark:bg-stone-700 flex items-center justify-center text-2xl flex-shrink-0">
+        👩‍⚕️
+      </div>
+      <div>
+        <p class="text-xs uppercase font-bold text-brand-pink-300 dark:text-brand-pink-200">Ditulis Oleh</p>
+        <p class="text-base font-bold text-brand-brown-800 dark:text-white">{post.author}</p>
+        <p class="text-xs text-brand-brown-500 dark:text-stone-400 mt-1">
+          Praktisi gizi dan tumbuh kembang anak di tim edukasi Mommymo, berdedikasi membagikan panduan nutrisi ramah bunda.
+        </p>
+      </div>
+    </div>
+
+    <!-- Internal Linking: Artikel Terkait (3 post berdasarkan Tags yang sama) -->
+    {relatedPosts.length > 0 && (
+      <section class="mt-16 pt-12 border-t border-brand-pink-100 dark:border-stone-800">
+        <h2 class="text-2xl font-bold font-display text-brand-brown-800 dark:text-white mb-8">
+          Artikel Terkait Seputar {post.tags[0] || 'Gizi Anak'}
+        </h2>
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+          {relatedPosts.map((related) => (
+            <BlogCard post={related} />
+          ))}
+        </div>
+      </section>
+    )}
+
+  </article>
+</Layout>
+
