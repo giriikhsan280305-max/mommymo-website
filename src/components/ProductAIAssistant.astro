@@ -1,0 +1,357 @@
+---
+import { Bot, MessageCircle, Send, Sparkles, X } from 'lucide-astro';
+import { products } from '../data/products';
+import { faqItems } from '../data/faqs';
+import { siteConfig } from '../data/site';
+
+const quickQuestions = [
+  'Varian apa saja yang tersedia?',
+  'Berapa harga Kremesan Momacy?',
+  'Usia berapa boleh konsumsi?',
+  'Apakah bebas MSG & pengawet?',
+  'Bagaimana cara penyimpanan & pesan?',
+];
+---
+
+<!-- Floating AI Toggle Button (positioned cleanly above FloatingWhatsApp) -->
+<button
+  id="ai-chat-toggle"
+  type="button"
+  aria-label="Tanya AI seputar produk Mommymo"
+  aria-expanded="false"
+  aria-controls="ai-chat-panel"
+  class="fixed bottom-20 right-5 z-40 inline-flex items-center gap-2 bg-brand-brown-500 hover:bg-brand-brown-600 text-white font-semibold px-4 py-3 rounded-full shadow-warm transition-all hover:-translate-y-0.5 focus:outline-none focus:ring-2 focus:ring-brand-peach-300"
+>
+  <Sparkles class="w-4 h-4 text-brand-peach-200" />
+  <span class="text-sm">Tanya AI Produk</span>
+</button>
+
+<!-- AI Chat Panel -->
+<aside
+  id="ai-chat-panel"
+  role="dialog"
+  aria-label="Asisten AI Produk Mommymo"
+  class="hidden fixed bottom-20 right-5 z-50 w-[calc(100vw-2.5rem)] sm:w-[390px] max-h-[78vh] bg-white dark:bg-stone-900 rounded-3xl border border-brand-sage-200 dark:border-stone-700 shadow-2xl flex flex-col overflow-hidden"
+>
+  <!-- Header -->
+  <div class="px-5 py-4 bg-gradient-to-r from-brand-sage-100 via-brand-cream-100 to-brand-peach-100 dark:from-stone-800 dark:to-stone-900 border-b border-brand-sage-200/70 dark:border-stone-700 flex items-center justify-between gap-3">
+    <div class="flex items-center gap-3">
+      <div class="w-10 h-10 rounded-2xl bg-brand-brown-500 text-white flex items-center justify-center shadow-sm flex-shrink-0">
+        <Bot class="w-5 h-5" />
+      </div>
+      <div>
+        <h2 class="text-sm font-extrabold font-display text-brand-brown-700 dark:text-white leading-tight">
+          Asisten AI {siteConfig.brandName}
+        </h2>
+        <p class="text-[11px] font-medium text-brand-sage-600 dark:text-brand-sage-300">
+          Tanya harga, varian, komposisi &amp; cara pesan
+        </p>
+      </div>
+    </div>
+
+    <button
+      id="ai-chat-close"
+      type="button"
+      aria-label="Tutup asisten AI"
+      class="w-8 h-8 rounded-full bg-white/80 dark:bg-stone-800 text-brand-brown-600 dark:text-stone-200 flex items-center justify-center hover:bg-white transition-colors"
+    >
+      <X class="w-4 h-4" />
+    </button>
+  </div>
+
+  <!-- Messages Area -->
+  <div
+    id="ai-chat-messages"
+    class="flex-1 overflow-y-auto p-4 space-y-3 bg-brand-cream-50/70 dark:bg-stone-950/60 text-sm"
+  >
+    <div class="flex items-start gap-2.5">
+      <div class="w-7 h-7 rounded-xl bg-brand-sage-200 dark:bg-stone-800 text-brand-brown-700 dark:text-brand-sage-300 flex items-center justify-center flex-shrink-0 mt-0.5">
+        <Bot class="w-4 h-4" />
+      </div>
+      <div class="bg-white dark:bg-stone-900 border border-brand-sage-100 dark:border-stone-800 rounded-2xl rounded-tl-sm p-3.5 text-xs sm:text-[13px] text-brand-brown-600 dark:text-stone-200 leading-relaxed shadow-sm">
+        Halo Bunda &amp; Ayah! Saya Asisten AI <strong>{siteConfig.brandName}</strong>. Silakan tanya apa saja tentang 10 varian <strong>Kremesan Momacy</strong>, harga, komposisi bahan, usia anjuran, penyimpanan, atau cara pemesanan.
+      </div>
+    </div>
+
+    <!-- Quick Question Chips -->
+    <div id="ai-quick-chips" class="flex flex-wrap gap-1.5 pl-9">
+      {quickQuestions.map((q) => (
+        <button
+          type="button"
+          data-ai-question={q}
+          class="ai-chip text-[11px] font-semibold px-3 py-1.5 rounded-full bg-white dark:bg-stone-900 border border-brand-sage-200 dark:border-stone-700 text-brand-brown-600 dark:text-stone-200 hover:bg-brand-sage-100 dark:hover:bg-stone-800 transition-colors text-left"
+        >
+          {q}
+        </button>
+      ))}
+    </div>
+  </div>
+
+  <!-- Input Form -->
+  <form
+    id="ai-chat-form"
+    class="p-3 bg-white dark:bg-stone-900 border-t border-brand-sage-100 dark:border-stone-800 flex items-center gap-2"
+  >
+    <input
+      id="ai-chat-input"
+      type="text"
+      autocomplete="off"
+      placeholder="Tulis pertanyaan tentang produk..."
+      aria-label="Pertanyaan untuk AI produk Mommymo"
+      class="flex-1 px-4 py-2.5 rounded-full bg-brand-cream-50 dark:bg-stone-950 border border-brand-sage-200 dark:border-stone-700 text-xs sm:text-sm text-brand-brown-700 dark:text-stone-100 placeholder:text-brand-brown-300 focus:outline-none focus:ring-2 focus:ring-brand-sage-300"
+    />
+    <button
+      type="submit"
+      aria-label="Kirim pertanyaan"
+      class="w-10 h-10 rounded-full bg-brand-brown-500 hover:bg-brand-brown-600 text-white flex items-center justify-center flex-shrink-0 transition-colors"
+    >
+      <Send class="w-4 h-4" />
+    </button>
+  </form>
+</aside>
+
+<script define:vars={{ productsData: products, faqsData: faqItems, whatsappNumber: siteConfig.whatsappNumber }}>
+  (function () {
+    var toggleBtn = document.getElementById('ai-chat-toggle');
+    var panel = document.getElementById('ai-chat-panel');
+    var closeBtn = document.getElementById('ai-chat-close');
+    var form = document.getElementById('ai-chat-form');
+    var input = document.getElementById('ai-chat-input');
+    var messagesEl = document.getElementById('ai-chat-messages');
+
+    if (!toggleBtn || !panel || !form || !input || !messagesEl) return;
+
+    function setOpen(open) {
+      panel.classList.toggle('hidden', !open);
+      toggleBtn.setAttribute('aria-expanded', open ? 'true' : 'false');
+      if (open) {
+        setTimeout(function () {
+          input.focus();
+        }, 50);
+      }
+    }
+
+    toggleBtn.addEventListener('click', function () {
+      var isHidden = panel.classList.contains('hidden');
+      setOpen(isHidden);
+    });
+
+    if (closeBtn) {
+      closeBtn.addEventListener('click', function () {
+        setOpen(false);
+      });
+    }
+
+    document.addEventListener('keydown', function (e) {
+      if (e.key === 'Escape' && !panel.classList.contains('hidden')) {
+        setOpen(false);
+      }
+    });
+
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;');
+    }
+
+    function appendUserMsg(text) {
+      var wrap = document.createElement('div');
+      wrap.className = 'flex justify-end';
+      wrap.innerHTML =
+        '<div class="max-w-[82%] bg-brand-brown-500 text-white rounded-2xl rounded-tr-sm px-3.5 py-2.5 text-xs sm:text-[13px] leading-relaxed shadow-sm">' +
+        escapeHtml(text) +
+        '</div>';
+      messagesEl.appendChild(wrap);
+      messagesEl.scrollTop = messagesEl.scrollHeight;
+    }
+
+    function appendBotMsg(htmlContent) {
+      var wrap = document.createElement('div');
+      wrap.className = 'flex items-start gap-2.5';
+      wrap.innerHTML =
+        '<div class="w-7 h-7 rounded-xl bg-brand-sage-200 dark:bg-stone-800 text-brand-brown-700 dark:text-brand-sage-300 flex items-center justify-center flex-shrink-0 mt-0.5 text-xs font-bold">AI</div>' +
+        '<div class="max-w-[85%] bg-white dark:bg-stone-900 border border-brand-sage-100 dark:border-stone-800 rounded-2xl rounded-tl-sm p-3.5 text-xs sm:text-[13px] text-brand-brown-600 dark:text-stone-200 leading-relaxed shadow-sm space-y-2">' +
+        htmlContent +
+        '</div>';
+      messagesEl.appendChild(wrap);
+      messagesEl.scrollTop = messagesEl.scrollHeight;
+    }
+
+    function formatProductAnswer(p) {
+      var waMsg = encodeURIComponent('Halo Mommymo, saya ingin memesan ' + p.name + '.');
+      return (
+        '<p><strong>' + escapeHtml(p.name) + '</strong></p>' +
+        '<p><strong>Harga:</strong> ' + escapeHtml(p.priceFormatted) + '</p>' +
+        '<p><strong>Deskripsi:</strong> ' + escapeHtml(p.shortDesc) + '</p>' +
+        '<p><strong>Komposisi:</strong> ' + escapeHtml(p.ingredients.join(', ')) + '</p>' +
+        '<p><strong>Tekstur &amp; Usia:</strong> ' + escapeHtml(p.texture) + ' ' + escapeHtml(p.ageRecommendation) + '</p>' +
+        '<p><strong>Penyimpanan:</strong> ' + escapeHtml(p.storageInfo) + '</p>' +
+        '<div class="pt-1 flex flex-wrap gap-2">' +
+        '<a href="/menu?produk=' + encodeURIComponent(p.slug) + '" class="inline-block px-3 py-1.5 rounded-full bg-brand-sage-100 dark:bg-stone-800 text-brand-brown-700 dark:text-brand-sage-200 text-[11px] font-bold">Lihat Detail</a>' +
+        '<a href="https://wa.me/' + whatsappNumber + '?text=' + waMsg + '" target="_blank" rel="noopener noreferrer" class="inline-block px-3 py-1.5 rounded-full bg-brand-brown-500 text-white text-[11px] font-bold">Pesan via WhatsApp</a>' +
+        '</div>'
+      );
+    }
+
+    function generateReply(queryRaw) {
+      var q = queryRaw.toLowerCase().trim();
+
+      // 1. Check specific product match by keywords
+      var productMatchers = [
+        { keys: ['otak', 'otak sapi'], id: 'momacy-01' },
+        { keys: ['hati', 'hati ayam'], id: 'momacy-02' },
+        { keys: ['daging sapi', 'sapi'], id: 'momacy-03' },
+        { keys: ['gabus', 'ikan gabus'], id: 'momacy-04' },
+        { keys: ['kembung', 'ikan kembung'], id: 'momacy-05' },
+        { keys: ['abon lele', 'abon ikan lele'], id: 'momacy-09' },
+        { keys: ['lele', 'ikan lele'], id: 'momacy-06' },
+        { keys: ['tengiri', 'tenggiri', 'ikan tengiri'], id: 'momacy-07' },
+        { keys: ['abon ayam', 'abon'], id: 'momacy-08' },
+        { keys: ['ayam kampung', 'ayam'], id: 'momacy-10' },
+      ];
+
+      for (var i = 0; i < productMatchers.length; i++) {
+        var m = productMatchers[i];
+        var matched = m.keys.some(function (k) {
+          return q.indexOf(k) !== -1;
+        });
+        if (matched) {
+          var found = productsData.find(function (p) {
+            return p.id === m.id;
+          });
+          if (found) return formatProductAnswer(found);
+        }
+      }
+
+      // 2. Varian / daftar produk
+      if (
+        q.indexOf('varian') !== -1 ||
+        q.indexOf('menu') !== -1 ||
+        q.indexOf('produk') !== -1 ||
+        q.indexOf('apa saja') !== -1 ||
+        q.indexOf('daftar') !== -1
+      ) {
+        if (q.indexOf('harga') === -1 && q.indexOf('simpan') === -1 && q.indexOf('pesan') === -1) {
+          var listHtml = productsData
+            .map(function (p, idx) {
+              return '<li>' + (idx + 1) + '. <strong>' + escapeHtml(p.name) + '</strong> (' + escapeHtml(p.priceFormatted) + ')</li>';
+            })
+            .join('');
+          return (
+            '<p>Saat ini tersedia <strong>10 varian Kremesan Momacy</strong>:</p>' +
+            '<ul class="space-y-1 text-xs">' + listHtml + '</ul>' +
+            '<p><a href="/menu" class="underline font-bold text-brand-sage-600 dark:text-brand-sage-300">Buka halaman Menu Produk</a> atau ketik nama varian (misal: <em>"otak sapi"</em> atau <em>"ikan gabus"</em>) untuk info lengkap.</p>'
+          );
+        }
+      }
+
+      // 3. Harga
+      if (q.indexOf('harga') !== -1 || q.indexOf('berapa') !== -1 || q.indexOf('mahal') !== -1 || q.indexOf('murah') !== -1 || q.indexOf('rp') !== -1) {
+        return (
+          '<p>Berikut daftar harga <strong>Kremesan Momacy</strong>:</p>' +
+          '<ul class="space-y-1 text-xs">' +
+          '<li>• <strong>Otak Sapi, Hati Ayam, Daging Sapi:</strong> 80g Rp 31.500 | 125g Rp 43.700</li>' +
+          '<li>• <strong>Ikan Gabus, Kembung, Lele:</strong> 80g Rp 28.750 | 125g Rp 42.550</li>' +
+          '<li>• <strong>Ayam Kampung:</strong> 80g Rp 31.500 | 125g Rp 42.550</li>' +
+          '<li>• <strong>Ikan Tengiri:</strong> 80g Rp 38.750 | 125g Rp 42.550</li>' +
+          '<li>• <strong>Abon Ayam Kampung:</strong> 50g Rp 36.800 | 100g Rp 43.700</li>' +
+          '<li>• <strong>Abon Ikan Lele:</strong> 50g Rp 36.800 | 100g Rp 69.000</li>' +
+          '</ul>' +
+          '<p>Ingin lihat detail salah satunya? Ketik saja nama variannya ya Bunda!</p>'
+        );
+      }
+
+      // 4. MSG / Pengawet / 5P / Komposisi / Alergi
+      if (
+        q.indexOf('msg') !== -1 ||
+        q.indexOf('pengawet') !== -1 ||
+        q.indexOf('gula') !== -1 ||
+        q.indexOf('santan') !== -1 ||
+        q.indexOf('gluten') !== -1 ||
+        q.indexOf('5p') !== -1 ||
+        q.indexOf('komposisi') !== -1 ||
+        q.indexOf('bahan') !== -1 ||
+        q.indexOf('aman') !== -1 ||
+        q.indexOf('halal') !== -1
+      ) {
+        return (
+          '<p>Seluruh produk <strong>Kremesan Momacy</strong> dibuat <strong>bebas 5P</strong> (tanpa Pengawet, Penyedap/MSG sintetis, Pewarna, Pemanis buatan, dan Pengenyal), serta tanpa santan, tanpa gula rafinasi, dan <strong>gluten free</strong> (menggunakan tepung beras).</p>' +
+          '<p>Diolah menggunakan alat masak <strong>Stainless Steel SUS 304</strong> food grade. Catatan alergi: varian kremesan mengandung kuning telur bebek umbaran, dan varian ikan mengandung protein ikan.</p>'
+        );
+      }
+
+      // 5. Usia / Tekstur / GTM
+      if (
+        q.indexOf('usia') !== -1 ||
+        q.indexOf('umur') !== -1 ||
+        q.indexOf('bulan') !== -1 ||
+        q.indexOf('tekstur') !== -1 ||
+        q.indexOf('gtm') !== -1
+      ) {
+        return (
+          '<p>Produk Kremesan Momacy direkomendasikan untuk <strong>usia 8 bulan ke atas</strong> yang sudah mulai naik tekstur.</p>' +
+          '<p>Teksturnya gurih dan renyah (untuk varian Abon bertekstur halus), praktis ditaburkan di atas bubur tim atau nasi untuk membantu membangkitkan nafsu makan si kecil saat fase GTM.</p>'
+        );
+      }
+
+      // 6. Penyimpanan & Pemesanan
+      if (
+        q.indexOf('simpan') !== -1 ||
+        q.indexOf('tahan') !== -1 ||
+        q.indexOf('kadaluwarsa') !== -1 ||
+        q.indexOf('pesan') !== -1 ||
+        q.indexOf('beli') !== -1 ||
+        q.indexOf('order') !== -1 ||
+        q.indexOf('kirim') !== -1 ||
+        q.indexOf('bayar') !== -1
+      ) {
+        var waOrder = encodeURIComponent('Halo Mommymo, saya ingin memesan Kremesan Momacy.');
+        return (
+          '<p><strong>Cara Penyimpanan:</strong> Tutup kembali kemasan dengan rapat, simpan di tempat kering, serta hindari paparan udara dan kelembapan agar kerenyahan tetap terjaga. Perhatikan tanggal kedaluwarsa pada kemasan.</p>' +
+          '<p><strong>Cara Pemesanan:</strong> Klik tombol di bawah untuk langsung terhubung dengan admin Mommymo via WhatsApp atau pilih menu di halaman <a href="/menu" class="underline font-bold">Menu Produk</a>.</p>' +
+          '<a href="https://wa.me/' + whatsappNumber + '?text=' + waOrder + '" target="_blank" rel="noopener noreferrer" class="inline-block px-3.5 py-1.5 rounded-full bg-brand-brown-500 text-white text-[11px] font-bold">Pesan via WhatsApp</a>'
+        );
+      }
+
+      // 7. Match FAQ questions
+      for (var j = 0; j < faqsData.length; j++) {
+        var f = faqsData[j];
+        if (q.indexOf(f.topic.toLowerCase()) !== -1) {
+          return '<p><strong>' + escapeHtml(f.question) + '</strong></p><p>' + escapeHtml(f.answer) + '</p>';
+        }
+      }
+
+      // 8. Default fallback
+      var waAsk = encodeURIComponent('Halo Mommymo, saya ingin bertanya: ' + queryRaw);
+      return (
+        '<p>Terima kasih pertanyaannya! Saat ini saya bisa menjawab seputar <strong>10 varian Kremesan Momacy, harga, komposisi bahan, usia anjuran, cara penyimpanan, dan pemesanan</strong>.</p>' +
+        '<p>Untuk pertanyaan lebih spesifik, Bunda dapat langsung bertanya ke tim kami melalui WhatsApp:</p>' +
+        '<a href="https://wa.me/' + whatsappNumber + '?text=' + waAsk + '" target="_blank" rel="noopener noreferrer" class="inline-block px-3.5 py-1.5 rounded-full bg-brand-sage-500 text-white text-[11px] font-bold">Tanya Admin via WhatsApp</a>'
+      );
+    }
+
+    function handleAsk(questionText) {
+      var clean = (questionText || '').trim();
+      if (!clean) return;
+      appendUserMsg(clean);
+      setTimeout(function () {
+        appendBotMsg(generateReply(clean));
+      }, 220);
+    }
+
+    form.addEventListener('submit', function (e) {
+      e.preventDefault();
+      var val = input.value;
+      if (!val.trim()) return;
+      input.value = '';
+      handleAsk(val);
+    });
+
+    document.querySelectorAll('.ai-chip').forEach(function (chip) {
+      chip.addEventListener('click', function () {
+        handleAsk(chip.getAttribute('data-ai-question'));
+      });
+    });
+  })();
+</script>

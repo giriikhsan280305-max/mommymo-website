@@ -1,5 +1,6 @@
 ---
-import type { BlogPost } from '../lib/notion';
+import { Calendar, Clock, ArrowRight } from 'lucide-astro';
+import type { BlogPost } from '../types';
 
 export interface Props {
   post: BlogPost;
@@ -8,7 +9,6 @@ export interface Props {
 
 const { post, featured = false } = Astro.props;
 
-// Format tanggal ke Bahasa Indonesia yang ramah dibaca
 const formattedDate = new Date(post.date).toLocaleDateString('id-ID', {
   day: 'numeric',
   month: 'long',
@@ -17,81 +17,67 @@ const formattedDate = new Date(post.date).toLocaleDateString('id-ID', {
 ---
 
 <article
-  class={`group bg-white dark:bg-stone-800/90 rounded-3xl overflow-hidden border border-brand-pink-100 dark:border-stone-700/80 shadow-soft hover:shadow-warm transition-all duration-300 flex flex-col ${
+  class={`group bg-white dark:bg-stone-900 rounded-3xl overflow-hidden border border-brand-sage-200/70 dark:border-stone-800 shadow-soft hover:shadow-warm transition-all duration-300 flex flex-col ${
     featured ? 'md:grid md:grid-cols-12 md:gap-6' : ''
   }`}
 >
-  <!-- Thumbnail Image -->
-  <div class={`relative overflow-hidden ${featured ? 'md:col-span-7 h-64 md:h-full' : 'h-52 w-full'}`}>
+  <!-- Cover Image -->
+  <div class={`relative overflow-hidden ${featured ? 'md:col-span-7 h-64 md:h-full min-h-[280px]' : 'h-52 w-full'}`}>
     <a href={`/blog/${post.slug}`} class="block w-full h-full">
       <img
         src={post.coverImage}
-        alt={`${post.title} - mommymo`}
+        alt={`${post.title} - Mommymo`}
         loading="lazy"
         decoding="async"
         class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
       />
     </a>
-    <!-- Tag badge overlay -->
     <div class="absolute top-3 left-3 flex flex-wrap gap-1.5">
-      {post.tags.slice(0, 2).map((tag) => (
-        <span class="bg-brand-cream-50/90 dark:bg-stone-900/90 backdrop-blur-sm text-brand-brown-800 dark:text-brand-pink-200 text-xs font-bold px-3 py-1 rounded-full shadow-sm">
-          {tag}
-        </span>
-      ))}
+      <span class="bg-brand-cream-100/95 dark:bg-stone-900/90 backdrop-blur-sm text-brand-brown-700 dark:text-brand-sage-200 text-xs font-bold px-3 py-1 rounded-full border border-brand-sage-200/60 dark:border-stone-700 shadow-sm">
+        {post.category}
+      </span>
     </div>
   </div>
 
-  <!-- Content Body -->
-  <div class={`p-6 flex flex-col justify-between flex-grow ${featured ? 'md:col-span-5 md:py-8' : ''}`}>
+  <!-- Body -->
+  <div class={`p-6 flex flex-col justify-between flex-grow ${featured ? 'md:col-span-5 md:py-8 md:pr-8' : ''}`}>
     <div>
-      <!-- Meta Date & Reading Time -->
-      <div class="flex items-center gap-3 text-xs text-brand-brown-400 dark:text-stone-400 mb-3 font-medium">
-        <time datetime={post.date} class="flex items-center gap-1">
-          <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"/>
-          </svg>
-          {formattedDate}
+      <div class="flex flex-wrap items-center gap-3 text-xs text-brand-brown-400 dark:text-stone-400 mb-3 font-medium">
+        <time datetime={post.date} class="inline-flex items-center gap-1.5">
+          <Calendar class="w-3.5 h-3.5 text-brand-sage-500" />
+          <span>{formattedDate}</span>
         </time>
         <span>•</span>
-        <span class="flex items-center gap-1">
-          <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/>
-          </svg>
-          {post.readingTime}
+        <span class="inline-flex items-center gap-1.5">
+          <Clock class="w-3.5 h-3.5 text-brand-peach-400" />
+          <span>{post.readingTime}</span>
         </span>
       </div>
 
-      <!-- Title -->
-      <h3 class={`font-bold font-display text-brand-brown-800 dark:text-white group-hover:text-brand-pink-300 dark:group-hover:text-brand-pink-200 transition-colors line-clamp-2 ${
-        featured ? 'text-2xl md:text-3xl mb-3' : 'text-lg md:text-xl mb-2'
-      }`}>
-        <a href={`/blog/${post.slug}`}>
-          {post.title}
-        </a>
+      <h3
+        class={`font-bold font-display text-brand-brown-700 dark:text-white group-hover:text-brand-sage-600 dark:group-hover:text-brand-sage-200 transition-colors line-clamp-2 ${
+          featured ? 'text-2xl md:text-3xl mb-3' : 'text-lg md:text-xl mb-2'
+        }`}
+      >
+        <a href={`/blog/${post.slug}`}>{post.title}</a>
       </h3>
 
-      <!-- Excerpt -->
-      <p class="text-sm text-brand-brown-600 dark:text-stone-300 line-clamp-3 leading-relaxed mb-4">
+      <p class="text-sm text-brand-brown-500 dark:text-stone-300 line-clamp-3 leading-relaxed mb-4">
         {post.excerpt}
       </p>
     </div>
 
-    <!-- Read More Action -->
-    <div class="pt-4 border-t border-brand-pink-50 dark:border-stone-700 flex items-center justify-between">
-      <span class="text-xs font-semibold text-brand-brown-500 dark:text-stone-400">
-        Oleh: {post.author}
+    <div class="pt-4 border-t border-brand-sage-100 dark:border-stone-800 flex items-center justify-between gap-2">
+      <span class="text-xs font-medium text-brand-brown-400 dark:text-stone-400 truncate">
+        {post.author}
       </span>
       <a
         href={`/blog/${post.slug}`}
-        class="inline-flex items-center gap-1 text-sm font-bold text-brand-pink-300 dark:text-brand-pink-200 hover:text-brand-brown-800 dark:hover:text-white transition-colors"
+        class="inline-flex items-center gap-1.5 text-xs sm:text-sm font-bold text-brand-sage-600 dark:text-brand-sage-300 hover:text-brand-brown-700 dark:hover:text-white transition-colors flex-shrink-0"
       >
-        <span>Baca Lengkap</span>
-        <svg class="w-4 h-4 transform group-hover:translate-x-1 transition-transform" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"/>
-        </svg>
+        <span>Baca Artikel</span>
+        <ArrowRight class="w-4 h-4 transform group-hover:translate-x-1 transition-transform" />
       </a>
     </div>
   </div>
 </article>
-

@@ -1,0 +1,239 @@
+---
+import { ChevronLeft, ChevronRight, Sparkles } from 'lucide-astro';
+
+const whyFeatures = [
+  {
+    emoji: '🍗',
+    tone: 'bg-brand-peach-100 dark:bg-stone-800',
+    title: 'Terbuat dari Daging Asli',
+    desc: 'Kami hanya menggunakan bahan protein hewani berkualitas tinggi, termasuk ayam kampung asli dan ikan kembung segar, tanpa bahan campuran buatan.',
+  },
+  {
+    emoji: '💪',
+    tone: 'bg-brand-sage-100 dark:bg-stone-800',
+    title: 'Tambahan Asupan Protein Alami',
+    desc: 'Membantu memenuhi kebutuhan nutrisi harian si kecil untuk mendukung pertumbuhan optimal dan mencegah stunting.',
+  },
+  {
+    emoji: '🌿',
+    tone: 'bg-brand-sage-100 dark:bg-stone-800',
+    title: 'Tanpa MSG & Bahan Penyedap Sintetis',
+    desc: 'Keamanan pencernaan si kecil adalah prioritas utama kami. Tidak ada tambahan penguat rasa buatan.',
+  },
+  {
+    emoji: '🚫',
+    tone: 'bg-brand-peach-100 dark:bg-stone-800',
+    title: 'Tanpa Gula Rafinasi & Tanpa Santan',
+    desc: 'Menjaga asupan alami anak tetap seimbang dan ramah bagi pencernaan sensitif.',
+  },
+  {
+    emoji: '🧂',
+    tone: 'bg-brand-cream-200 dark:bg-stone-800',
+    title: 'Rasa Asin Gurih dari Garam Natural & Rempah Pilihan',
+    desc: 'Kelezatan alami yang diperoleh dari racikan rempah-rempah nusantara dan garam alami, aman dikonsumsi anak.',
+  },
+  {
+    emoji: '✨',
+    tone: 'bg-brand-sage-100 dark:bg-stone-800',
+    title: 'Menu Thayyib, Bebas Zat Aditif',
+    desc: 'Halal dan baik (thayyib), sama sekali tidak mengandung zat aditif, pengawet, maupun pewarna buatan.',
+  },
+  {
+    emoji: '🍳',
+    tone: 'bg-brand-peach-100 dark:bg-stone-800',
+    title: 'Diolah dengan Alat Masak Non-Toxic (Stainless Steel SUS 304)',
+    desc: 'Higienitas terjamin! Proses produksi menggunakan peralatan berstandar food grade anti-racun untuk menjamin kualitas terbaik dari dapur kami ke piring si kecil.',
+  },
+  {
+    emoji: '🥣',
+    tone: 'bg-brand-cream-200 dark:bg-stone-800',
+    title: 'Tersedia 10 Macam Varian Protein Hewani',
+    desc: 'Memberikan variasi rasa yang kaya agar si kecil tidak bosan dan nutrisinya selalu beragam.',
+  },
+  {
+    emoji: '👶',
+    tone: 'bg-brand-sage-100 dark:bg-stone-800',
+    title: 'Fleksibel untuk Berbagai Tahapan Usia',
+    desc: 'Dapat dikonsumsi langsung oleh si kecil yang sudah naik tekstur, atau dapat disesuaikan kembali oleh Mommy sesuai kemampuan makan anak masing-masing.',
+  },
+];
+---
+
+<section
+  id="why-slider"
+  class="relative overflow-hidden rounded-3xl border border-brand-sage-200/70 dark:border-stone-800 shadow-soft bg-gradient-to-br from-brand-sage-50 via-brand-cream-50 to-brand-peach-50 dark:from-stone-900 dark:via-stone-900 dark:to-stone-800 p-7 sm:p-10"
+>
+  <div class="absolute -top-16 -right-16 w-56 h-56 rounded-full bg-brand-peach-200/40 dark:bg-brand-peach-500/10 blur-3xl pointer-events-none"></div>
+  <div class="absolute -bottom-20 -left-16 w-56 h-56 rounded-full bg-brand-sage-200/50 dark:bg-brand-sage-600/10 blur-3xl pointer-events-none"></div>
+
+  <div class="relative flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-7">
+    <div class="space-y-2 max-w-2xl">
+      <span class="inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-widest text-brand-sage-600 dark:text-brand-sage-300 bg-white/80 dark:bg-stone-800 px-3.5 py-1.5 rounded-full border border-brand-sage-200 dark:border-stone-700">
+        <Sparkles class="w-3.5 h-3.5" />
+        <span>9 Keunggulan Momacy</span>
+      </span>
+      <h2 class="text-2xl sm:text-3xl font-extrabold font-display text-brand-brown-700 dark:text-white">
+        Mengapa Memilih Produk MPASI Momacy?
+      </h2>
+      <p class="text-sm sm:text-base text-brand-brown-500 dark:text-stone-300">
+        Setiap produk kami dibuat dengan cinta, standar kebersihan yang tinggi, serta komitmen penuh terhadap kesehatan buah hati Anda:
+      </p>
+    </div>
+
+    <div class="flex items-center gap-2 flex-shrink-0">
+      <button
+        type="button"
+        id="why-prev"
+        aria-label="Keunggulan sebelumnya"
+        class="w-11 h-11 rounded-full bg-white dark:bg-stone-800 border border-brand-sage-200 dark:border-stone-700 text-brand-brown-600 dark:text-stone-200 flex items-center justify-center shadow-sm hover:bg-brand-sage-100 dark:hover:bg-stone-700 transition-colors disabled:opacity-40"
+      >
+        <ChevronLeft class="w-5 h-5" />
+      </button>
+      <button
+        type="button"
+        id="why-next"
+        aria-label="Keunggulan berikutnya"
+        class="w-11 h-11 rounded-full bg-brand-brown-500 hover:bg-brand-brown-600 text-white flex items-center justify-center shadow-sm transition-colors disabled:opacity-40"
+      >
+        <ChevronRight class="w-5 h-5" />
+      </button>
+    </div>
+  </div>
+
+  <!-- Slider Track -->
+  <div
+    id="why-track"
+    class="relative flex gap-5 overflow-x-auto snap-x snap-mandatory scroll-smooth pb-2 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
+    role="region"
+    aria-label="Slide keunggulan produk MPASI Momacy"
+    tabindex="0"
+  >
+    {whyFeatures.map((item, idx) => (
+      <article
+        class="why-slide snap-start flex-shrink-0 w-[85%] sm:w-[calc(50%-10px)] lg:w-[calc(33.333%-14px)] group bg-white dark:bg-stone-900 rounded-3xl border border-brand-sage-200/70 dark:border-stone-700 p-6 shadow-soft hover:shadow-warm hover:-translate-y-1 transition-all duration-300 flex flex-col"
+      >
+        <div class="flex items-center justify-between mb-5">
+          <div class={`w-14 h-14 rounded-2xl ${item.tone} flex items-center justify-center text-3xl shadow-sm group-hover:scale-110 transition-transform duration-300`}>
+            <span aria-hidden="true">{item.emoji}</span>
+          </div>
+          <span class="text-3xl font-extrabold font-display text-brand-sage-200 dark:text-stone-700 tabular-nums">
+            {String(idx + 1).padStart(2, '0')}
+          </span>
+        </div>
+        <h3 class="text-base sm:text-lg font-bold font-display text-brand-brown-700 dark:text-white mb-2 leading-snug">
+          {item.title}
+        </h3>
+        <p class="text-sm text-brand-brown-500 dark:text-stone-300 leading-relaxed">
+          {item.desc}
+        </p>
+      </article>
+    ))}
+  </div>
+
+  <!-- Dots -->
+  <div id="why-dots" class="relative flex items-center justify-center gap-2 mt-6" aria-label="Navigasi slide">
+    {whyFeatures.map((_, idx) => (
+      <button
+        type="button"
+        data-why-dot={idx}
+        aria-label={`Ke slide ${idx + 1}`}
+        class="why-dot h-2 rounded-full transition-all duration-300 bg-brand-sage-200 dark:bg-stone-700 w-2"
+      ></button>
+    ))}
+  </div>
+</section>
+
+<script is:inline>
+  (function () {
+    var track = document.getElementById('why-track');
+    var prev = document.getElementById('why-prev');
+    var next = document.getElementById('why-next');
+    var section = document.getElementById('why-slider');
+    if (!track || !prev || !next || !section) return;
+
+    var slides = Array.prototype.slice.call(track.querySelectorAll('.why-slide'));
+    var dots = Array.prototype.slice.call(document.querySelectorAll('.why-dot'));
+    var autoTimer = null;
+
+    function stepSize() {
+      if (!slides.length) return track.clientWidth;
+      var gap = parseFloat(getComputedStyle(track).columnGap || '20') || 20;
+      return slides[0].getBoundingClientRect().width + gap;
+    }
+
+    function currentIndex() {
+      return Math.round(track.scrollLeft / stepSize());
+    }
+
+    function maxScroll() {
+      return track.scrollWidth - track.clientWidth - 4;
+    }
+
+    function update() {
+      var idx = currentIndex();
+      dots.forEach(function (d, i) {
+        var active = i === idx;
+        d.classList.toggle('w-7', active);
+        d.classList.toggle('w-2', !active);
+        d.classList.toggle('bg-brand-brown-500', active);
+        d.classList.toggle('bg-brand-sage-200', !active);
+      });
+      prev.disabled = track.scrollLeft <= 4;
+      next.disabled = track.scrollLeft >= maxScroll();
+    }
+
+    function goTo(i) {
+      var clamped = Math.max(0, Math.min(i, slides.length - 1));
+      track.scrollTo({ left: clamped * stepSize(), behavior: 'smooth' });
+    }
+
+    prev.addEventListener('click', function () { goTo(currentIndex() - 1); restartAuto(); });
+    next.addEventListener('click', function () { goTo(currentIndex() + 1); restartAuto(); });
+    dots.forEach(function (d) {
+      d.addEventListener('click', function () {
+        goTo(parseInt(d.getAttribute('data-why-dot') || '0', 10));
+        restartAuto();
+      });
+    });
+
+    track.addEventListener('keydown', function (e) {
+      if (e.key === 'ArrowRight') { e.preventDefault(); goTo(currentIndex() + 1); }
+      if (e.key === 'ArrowLeft') { e.preventDefault(); goTo(currentIndex() - 1); }
+    });
+
+    var rafId = null;
+    track.addEventListener('scroll', function () {
+      if (rafId) cancelAnimationFrame(rafId);
+      rafId = requestAnimationFrame(update);
+    });
+    window.addEventListener('resize', update);
+
+    var reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+    function startAuto() {
+      if (reduceMotion) return;
+      stopAuto();
+      autoTimer = setInterval(function () {
+        if (track.scrollLeft >= maxScroll()) {
+          track.scrollTo({ left: 0, behavior: 'smooth' });
+        } else {
+          goTo(currentIndex() + 1);
+        }
+      }, 4500);
+    }
+    function stopAuto() {
+      if (autoTimer) clearInterval(autoTimer);
+      autoTimer = null;
+    }
+    function restartAuto() { startAuto(); }
+
+    section.addEventListener('mouseenter', stopAuto);
+    section.addEventListener('mouseleave', startAuto);
+    section.addEventListener('focusin', stopAuto);
+    section.addEventListener('focusout', startAuto);
+    track.addEventListener('touchstart', stopAuto, { passive: true });
+
+    update();
+    startAuto();
+  })();
+</script>

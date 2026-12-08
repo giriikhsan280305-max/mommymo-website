@@ -1,0 +1,47 @@
+---
+import { ArrowLeft, BookOpen, Home, ShoppingBag } from 'lucide-astro';
+import Layout from '../layouts/Layout.astro';
+import { siteConfig } from '../data/site';
+---
+
+<Layout
+  title={`Halaman Tidak Ditemukan | ${siteConfig.brandName}`}
+  description="Halaman yang Anda cari tidak tersedia. Kembali ke beranda atau jelajahi menu Momacy MPASI."
+  noindex={true}
+>
+  <section class="max-w-3xl mx-auto px-4 sm:px-6 lg:px-8 py-20 md:py-28 text-center">
+    <span class="inline-block text-xs font-bold uppercase tracking-widest text-brand-peach-500 bg-brand-peach-100 dark:bg-stone-800 px-4 py-1.5 rounded-full mb-5">
+      404 — Halaman Tidak Ditemukan
+    </span>
+    <h1 class="text-3xl sm:text-5xl font-extrabold font-display text-brand-brown-700 dark:text-white mb-4">
+      Ups, Halaman Ini Belum Tersedia
+    </h1>
+    <p class="text-base text-brand-brown-500 dark:text-stone-300 max-w-lg mx-auto mb-8 leading-relaxed">
+      Sepertinya tautan yang Anda tuju sudah berpindah atau tidak tersedia. Mari kembali ke beranda atau jelajahi menu {siteConfig.productBrand} dan artikel edukasi kami.
+    </p>
+
+    <div class="flex flex-wrap justify-center gap-3">
+      <a
+        href="/"
+        class="inline-flex items-center gap-2 bg-brand-brown-500 hover:bg-brand-brown-600 text-white font-semibold px-6 py-3 rounded-full text-sm transition-colors"
+      >
+        <Home class="w-4 h-4" />
+        <span>Kembali ke Home</span>
+      </a>
+      <a
+        href="/menu"
+        class="inline-flex items-center gap-2 bg-white dark:bg-stone-900 hover:bg-brand-sage-50 text-brand-brown-700 dark:text-white font-semibold px-6 py-3 rounded-full border border-brand-sage-300 dark:border-stone-700 text-sm transition-colors"
+      >
+        <ShoppingBag class="w-4 h-4 text-brand-sage-500" />
+        <span>Menu MPASI</span>
+      </a>
+      <a
+        href="/blog"
+        class="inline-flex items-center gap-2 bg-white dark:bg-stone-900 hover:bg-brand-sage-50 text-brand-brown-700 dark:text-white font-semibold px-6 py-3 rounded-full border border-brand-sage-300 dark:border-stone-700 text-sm transition-colors"
+      >
+        <BookOpen class="w-4 h-4 text-brand-peach-400" />
+        <span>Blog MPASI</span>
+      </a>
+    </div>
+  </section>
+</Layout>

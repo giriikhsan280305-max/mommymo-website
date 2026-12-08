@@ -1,0 +1,26 @@
+---
+export interface Props {
+  size?: 'sm' | 'md' | 'lg';
+}
+
+const { size = 'md' } = Astro.props;
+
+const boxClass =
+  size === 'sm'
+    ? 'w-10 h-10 rounded-xl'
+    : size === 'lg'
+      ? 'w-14 h-14 rounded-2xl'
+      : 'w-12 h-12 rounded-2xl';
+---
+
+<div
+  class={`${boxClass} bg-[#FAF7F2] border border-brand-sage-200/80 dark:border-stone-700 overflow-hidden flex items-center justify-center shadow-sm transition-transform group-hover:scale-105 flex-shrink-0`}
+>
+  <img
+    src="/images/mommymo-logo.jpg"
+    alt="Logo Mommymo Momacy MPASI"
+    loading="eager"
+    decoding="async"
+    class="w-full h-full object-cover scale-125"
+  />
+</div>

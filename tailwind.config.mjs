@@ -5,43 +5,50 @@ export default {
   theme: {
     extend: {
       colors: {
-        // Palet Warna Brand Mommymo
         brand: {
-          cream: {
-            50: '#FDFBF7',
-            100: '#FAF4EC',
-            200: '#F5E8D8',
-            300: '#EED7BE',
-            DEFAULT: '#FAF4EC',
+          sage: {
+            50: '#ECFDF5',
+            100: '#D1FAE5',
+            200: '#A7F3D0',
+            300: '#34D399',
+            400: '#10B981',
+            500: '#059669',
+            600: '#047857',
+            DEFAULT: '#10B981',
           },
-          pink: {
-            50: '#FDF2F4',
-            100: '#FCE7EC',
-            200: '#F8BFCB',
-            300: '#F497AA',
-            DEFAULT: '#FCE7EC',
+          cream: {
+            50: '#FFFDF7',
+            100: '#FFFBEB',
+            200: '#FEF3C7',
+            300: '#FDE68A',
+            DEFAULT: '#FFFBEB',
           },
           peach: {
-            50: '#FFF7F2',
-            100: '#FFEBDC',
-            200: '#FFD4B8',
-            300: '#FFB684',
-            DEFAULT: '#FFEBDC',
+            50: '#FFF5F0',
+            100: '#FFE4D6',
+            200: '#FFC5AD',
+            300: '#FF8A65',
+            400: '#FF7043',
+            500: '#F4511E',
+            DEFAULT: '#FF8A65',
           },
           brown: {
-            100: '#DFD1C7',
-            200: '#C4AEA0',
-            400: '#8C5E47',
-            500: '#754B35',
-            600: '#5C3826',
-            800: '#3D2418',
-            DEFAULT: '#754B35',
+            50: '#FAF5F2',
+            100: '#F0E4DC',
+            200: '#DEC5B6',
+            300: '#C49A84',
+            400: '#8E5B43',
+            500: '#6B3F2A',
+            600: '#58311F',
+            700: '#432315',
+            800: '#2E160B',
+            DEFAULT: '#6B3F2A',
           },
         },
       },
       fontFamily: {
-        sans: ['Quicksand', 'Nunito', 'ui-sans-serif', 'system-ui', 'sans-serif'],
-        display: ['Comfortaa', 'Quicksand', 'sans-serif'],
+        sans: ['"Plus Jakarta Sans"', 'ui-sans-serif', 'system-ui', 'sans-serif'],
+        display: ['"Nunito"', '"Plus Jakarta Sans"', 'sans-serif'],
       },
       borderRadius: {
         '2xl': '1.25rem',
@@ -49,11 +56,10 @@ export default {
         '4xl': '2.25rem',
       },
       boxShadow: {
-        soft: '0 8px 30px rgba(140, 94, 71, 0.08)',
-        warm: '0 10px 25px -5px rgba(244, 151, 170, 0.2), 0 8px 10px -6px rgba(255, 159, 104, 0.15)',
+        soft: '0 8px 30px rgba(107, 63, 42, 0.08)',
+        warm: '0 14px 32px -8px rgba(16, 185, 129, 0.24), 0 8px 16px -6px rgba(255, 112, 67, 0.22)',
       },
     },
   },
   plugins: [],
 };
-

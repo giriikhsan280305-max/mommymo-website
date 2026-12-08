@@ -1,0 +1,319 @@
+---
+import { ArrowRight, ChevronLeft, ChevronRight, Heart, Leaf, ShieldCheck, Target } from 'lucide-astro';
+import Layout from '../layouts/Layout.astro';
+import Breadcrumbs from '../components/Breadcrumbs.astro';
+import WhyMommymoSlider from '../components/WhyMommymoSlider.astro';
+import { siteConfig } from '../data/site';
+
+const misiItems = [
+  {
+    emoji: '🛡️',
+    tone: 'bg-brand-sage-100 dark:bg-stone-800',
+    title: 'Menghadirkan Produk Berkualitas & Bebas 5P',
+    desc: 'Memproduksi olahan MPASI serta camilan pendamping (dry food dan frozen food) berbahan baku alami dan daging asli, tanpa tambahan Pengawet, Penyedap, Pewarna, Pemanis buatan, dan Pengenyal.',
+  },
+  {
+    emoji: '⏱️',
+    tone: 'bg-brand-peach-100 dark:bg-stone-800',
+    title: 'Menjadi Solusi Praktis bagi Orang Tua',
+    desc: 'Membantu keluarga—khususnya orang tua sibuk maupun yang menghadapi fase anak susah makan (GTM)—melalui sajian siap santap dan siap masak yang lezat, higienis, terjamin kehalalannya, serta padat gizi.',
+  },
+  {
+    emoji: '🥩',
+    tone: 'bg-brand-sage-100 dark:bg-stone-800',
+    title: 'Berinovasi pada Pangan Tinggi Protein',
+    desc: 'Terus mengembangkan variasi produk berbasis protein hewani (seperti Kremesan Si AA berbahan otak sapi dan aneka lauk lainnya) sebagai alternatif camilan sehat pengganti makanan rendah nutrisi.',
+  },
+  {
+    emoji: '❄️',
+    tone: 'bg-brand-peach-100 dark:bg-stone-800',
+    title: 'Menjaga Standar Keamanan & Rantai Dingin',
+    desc: 'Memastikan kualitas dan kesegaran produk tetap terjaga hingga ke tangan konsumen di seluruh Indonesia melalui sistem pengemasan dan pengiriman rantai dingin (cold chain) yang terstandar.',
+  },
+  {
+    emoji: '🤝',
+    tone: 'bg-brand-cream-200 dark:bg-stone-800',
+    title: 'Membangun Ekosistem Kemitraan yang Bertumbuh Bersama',
+    desc: 'Memperluas jangkauan pemasaran digital sekaligus membuka peluang kolaborasi yang saling menguntungkan bagi jaringan reseller, kreator konten, dan mitra afiliasi yang memiliki kepedulian yang sama terhadap gizi anak.',
+  },
+];
+
+const breadcrumbs = [{ label: 'Tentang Kami' }];
+const seoDescription =
+  'Kenali profil Mommymo, cerita lahirnya Momacy MPASI, visi misi, filosofi nutrisi, serta komitmen terhadap bahan berkualitas untuk bayi.';
+---
+
+<Layout
+  title={`Tentang Kami | ${siteConfig.brandName} & ${siteConfig.productBrand}`}
+  description={seoDescription}
+  canonical="/tentang-kami"
+>
+  <div class="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 py-8 md:py-14">
+    <Breadcrumbs items={breadcrumbs} />
+
+    <!-- Header -->
+    <div class="text-center max-w-3xl mx-auto my-8">
+      <span class="inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-widest text-brand-sage-600 dark:text-brand-sage-300 bg-brand-sage-100 dark:bg-stone-800 px-3.5 py-1.5 rounded-full">
+        <Heart class="w-3.5 h-3.5" />
+        <span>Profil & Cerita Brand</span>
+      </span>
+      <h1 class="text-3xl sm:text-4xl md:text-5xl font-extrabold font-display text-brand-brown-700 dark:text-white mt-4 mb-4">
+        Mendampingi Orang Tua di Setiap Suapan Pertama Si Kecil
+      </h1>
+      <p class="text-base sm:text-lg text-brand-brown-500 dark:text-stone-300 leading-relaxed">
+        <strong>{siteConfig.brandName}</strong> hadir dengan produk <strong>{siteConfig.productBrand}</strong> sebagai sahabat bagi ibu pekerja, ibu muda, orang tua baru, dan pengasuh dalam menyiapkan MPASI yang bergizi dan penuh cinta.
+      </p>
+    </div>
+
+    <!-- Visual -->
+    <div class="my-10 rounded-4xl overflow-hidden shadow-soft border border-brand-sage-200/70 dark:border-stone-800 bg-white dark:bg-stone-900 p-3">
+      <img
+        src="/images/tentang-kami.jpg"
+        alt="Momen hangat ibu mendampingi si kecil menikmati MPASI bersama Mommymo"
+        loading="lazy"
+        decoding="async"
+        class="w-full h-72 sm:h-[460px] object-cover rounded-3xl"
+      />
+    </div>
+
+    <!-- Welcome & Mengapa Memilih Produk MPASI Mommymo -->
+    <div class="space-y-8 text-brand-brown-600 dark:text-stone-300 leading-relaxed">
+      <section class="bg-white dark:bg-stone-900 p-7 sm:p-10 rounded-3xl border border-brand-sage-200/70 dark:border-stone-800 shadow-soft space-y-4">
+        <h2 class="text-2xl font-extrabold font-display text-brand-brown-700 dark:text-white">
+          Selamat Datang di Mommymo!
+        </h2>
+        <p>
+          Selamat datang di Mommymo! Kami hadir sebagai sahabat terbaik para ibu dalam perjalanan mendampingi tumbuh kembang si kecil, khususnya dalam pemenuhan nutrisi MPASI yang sehat, lezat, dan bergizi.
+        </p>
+        <p>
+          Kami memahami betapa menantangnya fase ketika si kecil mulai belajar makan, mengalami GTM (Gerakan Tutup Mulut), atau sulit makan. Oleh karena itu, Mommymo menghadirkan solusi menu alternatif bergizi tinggi yang dirancang khusus untuk membangkitkan nafsu makan si kecil dengan cara yang aman dan alami.
+        </p>
+      </section>
+
+      <!-- Mengapa Memilih Produk MPASI Kami? (Slider) -->
+      <WhyMommymoSlider />
+
+      <!-- Visi & Misi -->
+      <section class="space-y-6">
+        <!-- Visi Card (Full-width centered highlight) -->
+        <div class="p-8 sm:p-10 rounded-3xl bg-gradient-to-br from-brand-sage-50 via-brand-cream-50 to-brand-peach-50 dark:from-stone-900 dark:via-stone-900 dark:to-stone-800 border border-brand-sage-200/80 dark:border-stone-700 shadow-soft text-center space-y-4">
+          <div class="w-12 h-12 mx-auto rounded-2xl bg-white dark:bg-stone-800 border border-brand-sage-200 dark:border-stone-700 text-brand-sage-600 dark:text-brand-sage-300 flex items-center justify-center shadow-sm">
+            <Target class="w-6 h-6" />
+          </div>
+          <span class="inline-block text-xs font-bold uppercase tracking-widest text-brand-sage-600 dark:text-brand-sage-300">
+            Visi Kami
+          </span>
+          <h2 class="text-xl sm:text-2xl font-extrabold font-display text-brand-brown-700 dark:text-white max-w-3xl mx-auto leading-relaxed">
+            "Menjadi pelopor dan merek MPASI homemade terpercaya nomor satu di Indonesia yang menghadirkan solusi nutrisi alami, praktis, dan tinggi protein hewani untuk mendukung tumbuh kembang optimal generasi masa depan."
+          </h2>
+        </div>
+
+        <!-- Misi Slider -->
+        <div
+          id="misi-slider"
+          class="relative overflow-hidden rounded-3xl border border-brand-sage-200/70 dark:border-stone-800 shadow-soft bg-white dark:bg-stone-900 p-7 sm:p-10"
+        >
+          <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-7">
+            <div class="flex items-center gap-3">
+              <div class="w-11 h-11 rounded-2xl bg-brand-peach-100 dark:bg-stone-800 text-brand-peach-500 flex items-center justify-center flex-shrink-0">
+                <Heart class="w-5 h-5" />
+              </div>
+              <div>
+                <span class="block text-xs font-bold uppercase tracking-widest text-brand-peach-500 dark:text-brand-peach-300">
+                  Komitmen Langkah
+                </span>
+                <h2 class="text-2xl font-extrabold font-display text-brand-brown-700 dark:text-white">
+                  Misi Mommymo
+                </h2>
+              </div>
+            </div>
+
+            <div class="flex items-center gap-2 flex-shrink-0">
+              <button
+                type="button"
+                id="misi-prev"
+                aria-label="Misi sebelumnya"
+                class="w-10 h-10 rounded-full bg-brand-cream-50 dark:bg-stone-800 border border-brand-sage-200 dark:border-stone-700 text-brand-brown-600 dark:text-stone-200 flex items-center justify-center shadow-sm hover:bg-brand-sage-100 dark:hover:bg-stone-700 transition-colors disabled:opacity-40"
+              >
+                <ChevronLeft class="w-5 h-5" />
+              </button>
+              <button
+                type="button"
+                id="misi-next"
+                aria-label="Misi berikutnya"
+                class="w-10 h-10 rounded-full bg-brand-brown-500 hover:bg-brand-brown-600 text-white flex items-center justify-center shadow-sm transition-colors disabled:opacity-40"
+              >
+                <ChevronRight class="w-5 h-5" />
+              </button>
+            </div>
+          </div>
+
+          <div
+            id="misi-track"
+            class="flex gap-5 overflow-x-auto snap-x snap-mandatory scroll-smooth pb-2 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
+            role="region"
+            aria-label="Slide misi Mommymo"
+            tabindex="0"
+          >
+            {misiItems.map((item, idx) => (
+              <article class="misi-slide snap-start flex-shrink-0 w-[86%] sm:w-[calc(50%-10px)] lg:w-[calc(42%-10px)] bg-brand-cream-50 dark:bg-stone-950 rounded-3xl border border-brand-sage-100 dark:border-stone-800 p-6 shadow-sm hover:shadow-soft transition-all flex flex-col justify-between">
+                <div>
+                  <div class="flex items-center justify-between mb-4">
+                    <div class={`w-12 h-12 rounded-2xl ${item.tone} flex items-center justify-center text-2xl shadow-sm`}>
+                      <span aria-hidden="true">{item.emoji}</span>
+                    </div>
+                    <span class="text-2xl font-extrabold font-display text-brand-sage-300 dark:text-stone-700 tabular-nums">
+                      {String(idx + 1).padStart(2, '0')}
+                    </span>
+                  </div>
+                  <h3 class="text-base sm:text-lg font-bold font-display text-brand-brown-700 dark:text-white mb-2 leading-snug">
+                    {item.title}
+                  </h3>
+                  <p class="text-xs sm:text-sm text-brand-brown-500 dark:text-stone-300 leading-relaxed">
+                    {item.desc}
+                  </p>
+                </div>
+              </article>
+            ))}
+          </div>
+
+          <div id="misi-dots" class="flex items-center justify-center gap-2 mt-6" aria-label="Navigasi slide misi">
+            {misiItems.map((_, idx) => (
+              <button
+                type="button"
+                data-misi-dot={idx}
+                aria-label={`Ke misi ${idx + 1}`}
+                class="misi-dot h-2 rounded-full transition-all duration-300 bg-brand-sage-200 dark:bg-stone-700 w-2"
+              ></button>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      <script is:inline>
+        (function () {
+          var track = document.getElementById('misi-track');
+          var prev = document.getElementById('misi-prev');
+          var next = document.getElementById('misi-next');
+          if (!track || !prev || !next) return;
+
+          var slides = Array.prototype.slice.call(track.querySelectorAll('.misi-slide'));
+          var dots = Array.prototype.slice.call(document.querySelectorAll('.misi-dot'));
+
+          function stepSize() {
+            if (!slides.length) return track.clientWidth;
+            var gap = parseFloat(getComputedStyle(track).columnGap || '20') || 20;
+            return slides[0].getBoundingClientRect().width + gap;
+          }
+
+          function currentIndex() {
+            return Math.round(track.scrollLeft / stepSize());
+          }
+
+          function maxScroll() {
+            return track.scrollWidth - track.clientWidth - 4;
+          }
+
+          function update() {
+            var idx = currentIndex();
+            dots.forEach(function (d, i) {
+              var active = i === idx;
+              d.classList.toggle('w-7', active);
+              d.classList.toggle('w-2', !active);
+              d.classList.toggle('bg-brand-brown-500', active);
+              d.classList.toggle('bg-brand-sage-200', !active);
+            });
+            prev.disabled = track.scrollLeft <= 4;
+            next.disabled = track.scrollLeft >= maxScroll();
+          }
+
+          function goTo(i) {
+            var clamped = Math.max(0, Math.min(i, slides.length - 1));
+            track.scrollTo({ left: clamped * stepSize(), behavior: 'smooth' });
+          }
+
+          prev.addEventListener('click', function () { goTo(currentIndex() - 1); });
+          next.addEventListener('click', function () { goTo(currentIndex() + 1); });
+          dots.forEach(function (d) {
+            d.addEventListener('click', function () {
+              goTo(parseInt(d.getAttribute('data-misi-dot') || '0', 10));
+            });
+          });
+
+          var rafId = null;
+          track.addEventListener('scroll', function () {
+            if (rafId) cancelAnimationFrame(rafId);
+            rafId = requestAnimationFrame(update);
+          });
+          window.addEventListener('resize', update);
+          update();
+        })();
+      </script>
+
+      <!-- Komitmen Bahan Berkualitas -->
+      <section class="bg-white dark:bg-stone-900 p-7 sm:p-10 rounded-3xl border border-brand-sage-200/70 dark:border-stone-800 shadow-soft space-y-5">
+        <div class="flex items-center gap-3">
+          <div class="w-10 h-10 rounded-2xl bg-brand-sage-100 dark:bg-stone-800 text-brand-sage-600 flex items-center justify-center">
+            <Leaf class="w-5 h-5" />
+          </div>
+          <h2 class="text-2xl font-extrabold font-display text-brand-brown-700 dark:text-white">
+            Komitmen Kualitas & Keamanan Bahan
+          </h2>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 text-sm">
+          <div class="p-4 rounded-2xl bg-brand-cream-50 dark:bg-stone-950 border border-brand-sage-100 dark:border-stone-800">
+            <p class="font-bold text-brand-brown-700 dark:text-white mb-1">Bahan Pangan Segar</p>
+            <p class="text-xs text-brand-brown-400 dark:text-stone-400">
+              Mengutamakan sumber protein hewani, karbohidrat, sayur, dan lemak alami yang dipilih secara cermat.
+            </p>
+          </div>
+          <div class="p-4 rounded-2xl bg-brand-cream-50 dark:bg-stone-950 border border-brand-sage-100 dark:border-stone-800">
+            <p class="font-bold text-brand-brown-700 dark:text-white mb-1">Tanpa Pengawet Kimia</p>
+            <p class="text-xs text-brand-brown-400 dark:text-stone-400">
+              Tidak menambahkan bahan pengawet, pemanis buatan, maupun pewarna sintetis ke dalam olahan MPASI.
+            </p>
+          </div>
+          <div class="p-4 rounded-2xl bg-brand-cream-50 dark:bg-stone-950 border border-brand-sage-100 dark:border-stone-800">
+            <p class="font-bold text-brand-brown-700 dark:text-white mb-1">Transparansi Informasi</p>
+            <p class="text-xs text-brand-brown-400 dark:text-stone-400">
+              Menuliskan komposisi bahan dan potensi alergen secara terbuka pada setiap varian menu.
+            </p>
+          </div>
+        </div>
+
+        <div class="flex items-start gap-2.5 text-xs text-brand-brown-400 dark:text-stone-400 pt-2">
+          <ShieldCheck class="w-4 h-4 text-brand-sage-500 flex-shrink-0 mt-0.5" />
+          <span>
+            Informasi sertifikasi resmi (seperti izin edar dan halal) hanya dicantumkan apabila dokumen verifikasi produk telah terbit secara resmi.
+          </span>
+        </div>
+      </section>
+    </div>
+
+    <!-- CTA ke Katalog -->
+    <div class="mt-12 p-8 sm:p-10 rounded-3xl bg-gradient-to-r from-brand-sage-100 via-brand-cream-100 to-brand-peach-100 dark:from-stone-900 dark:to-stone-800 border border-brand-sage-200 dark:border-stone-700 text-center">
+      <h2 class="text-2xl sm:text-3xl font-extrabold font-display text-brand-brown-700 dark:text-white mb-3">
+        Siap Memilih Menu MPASI untuk Si Kecil?
+      </h2>
+      <p class="text-sm sm:text-base text-brand-brown-500 dark:text-stone-300 max-w-xl mx-auto mb-6">
+        Jelajahi menu {siteConfig.productBrand} sesuai usia bayi mulai dari 6+ bulan hingga variasi pendamping makan balita.
+      </p>
+      <div class="flex flex-wrap justify-center gap-4">
+        <a
+          href="/menu"
+          class="inline-flex items-center gap-2 bg-brand-brown-500 hover:bg-brand-brown-600 text-white font-semibold px-7 py-3.5 rounded-full shadow-soft transition-colors text-sm"
+        >
+          <span>Jelajahi Katalog Menu</span>
+          <ArrowRight class="w-4 h-4" />
+        </a>
+        <a
+          href="/blog"
+          class="inline-flex items-center gap-2 bg-white dark:bg-stone-800 text-brand-brown-700 dark:text-white font-semibold px-6 py-3.5 rounded-full border border-brand-sage-300 dark:border-stone-700 hover:bg-brand-sage-50 transition-colors text-sm"
+        >
+          <span>Baca Artikel Edukasi</span>
+        </a>
+      </div>
+    </div>
+  </div>
+</Layout>

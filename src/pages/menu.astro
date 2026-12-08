@@ -1,0 +1,466 @@
+---
+import {
+  AlertCircle,
+  CheckCircle2,
+  Eye,
+  Info,
+  MessageCircle,
+  Search,
+  ShoppingBag,
+  Sparkles,
+  X,
+} from 'lucide-astro';
+import Layout from '../layouts/Layout.astro';
+import Breadcrumbs from '../components/Breadcrumbs.astro';
+import { productCategories, products } from '../data/products';
+import { buildWhatsAppUrl, siteConfig } from '../data/site';
+
+const breadcrumbs = [{ label: 'Menu Produk' }];
+const seoDescription =
+  'Katalog menu Momacy MPASI untuk bayi usia 6+ bulan hingga balita: puree lembut, bubur tim, finger food, serta taburan kaldu alami yang praktis.';
+---
+
+<Layout
+  title={`Menu Produk ${siteConfig.productBrand} | ${siteConfig.brandName}`}
+  description={seoDescription}
+  canonical="/menu"
+>
+  <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 md:py-14">
+    <Breadcrumbs items={breadcrumbs} />
+
+    <!-- Header -->
+    <div class="text-center max-w-3xl mx-auto my-8">
+      <span class="inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-widest text-brand-sage-600 dark:text-brand-sage-300 bg-brand-sage-100 dark:bg-stone-800 px-3.5 py-1.5 rounded-full">
+        <Sparkles class="w-3.5 h-3.5" />
+        <span>Katalog {siteConfig.productBrand}</span>
+      </span>
+      <h1 class="text-3xl sm:text-4xl md:text-5xl font-extrabold font-display text-brand-brown-700 dark:text-white mt-4 mb-4">
+        Menu MPASI Praktis & Penuh Cinta untuk Si Kecil
+      </h1>
+      <p class="text-base text-brand-brown-500 dark:text-stone-300 leading-relaxed">
+        Pilih menu sesuai tahapan usia dan tekstur makan si kecil. Klik <strong>Detail Menu</strong> untuk melihat komposisi bahan, informasi nutrisi contoh, dan panduan penyimpanan.
+      </p>
+      <div class="mt-4 inline-flex items-center gap-2 text-xs text-brand-brown-500 dark:text-stone-300 bg-brand-peach-50 dark:bg-stone-900 border border-brand-peach-200 dark:border-stone-700 px-4 py-2 rounded-2xl">
+        <Info class="w-4 h-4 text-brand-peach-500 flex-shrink-0" />
+        <span>
+          Catatan: Harga, estimasi nilai gizi, dan nomor WhatsApp pada tampilan awal ini adalah data contoh yang perlu diverifikasi/diisi sebelum rilis resmi.
+        </span>
+      </div>
+    </div>
+
+    <!-- Search & Filter Controls -->
+    <div class="bg-white dark:bg-stone-900 p-4 sm:p-6 rounded-3xl border border-brand-sage-200/70 dark:border-stone-800 shadow-soft mb-10 space-y-4">
+      <div class="flex flex-col md:flex-row gap-4 items-stretch md:items-center justify-between">
+        <!-- Search Box -->
+        <div class="relative flex-grow max-w-md">
+          <Search class="w-4 h-4 text-brand-brown-400 absolute left-4 top-1/2 -translate-y-1/2 pointer-events-none" />
+          <input
+            id="product-search"
+            type="search"
+            placeholder="Cari menu, bahan (misal: salmon, ayam, sapi)..."
+            aria-label="Cari menu produk MPASI"
+            class="w-full pl-11 pr-4 py-2.5 rounded-full bg-brand-cream-50 dark:bg-stone-950 border border-brand-sage-200 dark:border-stone-700 text-sm text-brand-brown-700 dark:text-stone-100 placeholder:text-brand-brown-300 focus:outline-none focus:ring-2 focus:ring-brand-sage-300"
+          />
+        </div>
+
+        <!-- Category Filter Pills -->
+        <div class="flex flex-wrap gap-2" role="group" aria-label="Filter kategori menu">
+          <button
+            type="button"
+            data-category="all"
+            class="product-filter-btn px-4 py-2 rounded-full text-xs font-bold transition-colors bg-brand-brown-500 text-white"
+          >
+            Semua Menu
+          </button>
+          {productCategories.map((cat) => (
+            <button
+              type="button"
+              data-category={cat}
+              class="product-filter-btn px-4 py-2 rounded-full text-xs font-bold transition-colors bg-brand-cream-100 dark:bg-stone-800 text-brand-brown-600 dark:text-stone-300 hover:bg-brand-sage-100 dark:hover:bg-stone-700"
+            >
+              {cat}
+            </button>
+          ))}
+        </div>
+      </div>
+
+      <p id="product-count" class="text-xs text-brand-brown-400 dark:text-stone-400">
+        Menampilkan {products.length} menu MPASI
+      </p>
+    </div>
+
+    <!-- Product Grid -->
+    <div id="product-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
+      {products.map((item) => {
+        const orderUrl = buildWhatsAppUrl(
+          `Halo Mommymo, saya ingin memesan *${item.name}* (${item.ageRecommendation}). Mohon informasi ketersediaan dan pengiriman.`
+        );
+        return (
+          <article
+            class="product-card group bg-white dark:bg-stone-900 rounded-3xl overflow-hidden border border-brand-sage-200/70 dark:border-stone-800 shadow-soft hover:shadow-warm transition-all flex flex-col justify-between"
+            data-category={item.category}
+            data-search={`${item.name} ${item.shortDesc} ${item.ingredients.join(' ')} ${item.ageRecommendation}`.toLowerCase()}
+            data-slug={item.slug}
+          >
+            <div class="relative h-56 overflow-hidden">
+              <img
+                src={item.image}
+                alt={item.imageAlt}
+                loading="lazy"
+                decoding="async"
+                referrerpolicy="no-referrer"
+                class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
+              />
+              {item.badge && (
+                <span class="absolute top-3 left-3 bg-brand-cream-100/95 dark:bg-stone-900/90 text-brand-brown-700 dark:text-brand-peach-200 text-xs font-bold px-3 py-1 rounded-full shadow-sm">
+                  {item.badge}
+                </span>
+              )}
+              <span class="absolute bottom-3 right-3 bg-brand-sage-500/90 text-white text-[11px] font-semibold px-2.5 py-1 rounded-full">
+                {item.ageRecommendation}
+              </span>
+            </div>
+
+            <div class="p-6 flex flex-col flex-grow justify-between space-y-5">
+              <div class="space-y-2.5">
+                <span class="text-xs font-bold text-brand-sage-600 dark:text-brand-sage-300">
+                  {item.category}
+                </span>
+                <h2 class="text-xl font-bold font-display text-brand-brown-700 dark:text-white">
+                  {item.name}
+                </h2>
+                <p class="text-sm text-brand-brown-500 dark:text-stone-300 leading-relaxed">
+                  {item.shortDesc}
+                </p>
+
+                <div class="pt-2 space-y-1.5 text-xs text-brand-brown-500 dark:text-stone-400 bg-brand-cream-50 dark:bg-stone-950 p-3.5 rounded-2xl border border-brand-sage-100 dark:border-stone-800">
+                  <p>
+                    <strong class="text-brand-brown-700 dark:text-stone-200">Tekstur:</strong> {item.texture}
+                  </p>
+                  <p>
+                    <strong class="text-brand-brown-700 dark:text-stone-200">Komposisi Utama:</strong>{' '}
+                    {item.ingredients.slice(0, 3).join(', ')}
+                  </p>
+                </div>
+              </div>
+
+              <div class="pt-4 border-t border-brand-sage-100 dark:border-stone-800 space-y-3">
+                <div class="space-y-1">
+                  <span class="block text-[11px] font-semibold uppercase tracking-wider text-brand-brown-400 dark:text-stone-400">
+                    {item.isDemoPrice ? 'Contoh Harga' : 'Pilihan Harga'}
+                  </span>
+                  <p class="text-sm sm:text-base font-bold font-sans tabular-nums tracking-tight text-brand-brown-700 dark:text-brand-peach-200 leading-snug">
+                    {item.priceFormatted}
+                  </p>
+                </div>
+
+                <div class="grid grid-cols-2 gap-2.5">
+                  <button
+                    type="button"
+                    data-open-detail={item.slug}
+                    class="inline-flex items-center justify-center gap-1.5 px-4 py-2.5 rounded-full text-xs font-bold border border-brand-sage-300 dark:border-stone-700 text-brand-brown-700 dark:text-stone-200 hover:bg-brand-sage-50 dark:hover:bg-stone-800 transition-colors"
+                  >
+                    <Eye class="w-3.5 h-3.5" />
+                    <span>Detail Menu</span>
+                  </button>
+
+                  <a
+                    href={orderUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    class="inline-flex items-center justify-center gap-1.5 px-4 py-2.5 rounded-full text-xs font-bold bg-brand-brown-500 hover:bg-brand-brown-600 text-white transition-colors"
+                  >
+                    <ShoppingBag class="w-3.5 h-3.5" />
+                    <span>Pesan Sekarang</span>
+                  </a>
+                </div>
+              </div>
+            </div>
+          </article>
+        );
+      })}
+    </div>
+
+    <!-- Empty State -->
+    <div
+      id="product-empty-state"
+      class="hidden text-center py-16 px-6 bg-white dark:bg-stone-900 rounded-3xl border border-brand-sage-200/70 dark:border-stone-800 my-8"
+    >
+      <AlertCircle class="w-10 h-10 text-brand-peach-400 mx-auto mb-3" />
+      <h3 class="text-lg font-bold font-display text-brand-brown-700 dark:text-white mb-2">
+        Menu tidak ditemukan
+      </h3>
+      <p class="text-sm text-brand-brown-400 dark:text-stone-400 max-w-md mx-auto mb-5">
+        Maaf, tidak ada menu MPASI yang cocok dengan kata kunci atau kategori yang dipilih.
+      </p>
+      <button
+        id="reset-product-filters"
+        type="button"
+        class="inline-flex items-center gap-2 bg-brand-sage-500 hover:bg-brand-sage-600 text-white font-semibold px-5 py-2.5 rounded-full text-xs transition-colors"
+      >
+        Tampilkan Semua Menu
+      </button>
+    </div>
+
+    <!-- Direct Consultation Banner -->
+    <div class="mt-16 p-8 sm:p-10 rounded-3xl bg-gradient-to-r from-brand-sage-100 via-brand-cream-100 to-brand-peach-100 dark:from-stone-900 dark:to-stone-800 border border-brand-sage-200 dark:border-stone-700 text-center">
+      <h2 class="text-2xl sm:text-3xl font-extrabold font-display text-brand-brown-700 dark:text-white mb-3">
+        Butuh Rekomendasi Menu Sesuai Usia Si Kecil?
+      </h2>
+      <p class="text-sm sm:text-base text-brand-brown-500 dark:text-stone-300 max-w-xl mx-auto mb-6">
+        Hubungi tim Mommymo melalui WhatsApp untuk menanyakan stok menu, info bahan alergen, dan jadwal pengantaran.
+      </p>
+      <a
+        href={buildWhatsAppUrl('Halo Mommymo, saya ingin konsultasi pemilihan menu Momacy MPASI.')}
+        target="_blank"
+        rel="noopener noreferrer"
+        class="inline-flex items-center gap-2 bg-brand-brown-500 hover:bg-brand-brown-600 text-white font-semibold px-7 py-3.5 rounded-full shadow-soft transition-colors text-sm"
+      >
+        <MessageCircle class="w-4 h-4" />
+        <span>Konsultasi & Pesan via WhatsApp</span>
+      </a>
+    </div>
+  </div>
+
+  <!-- Accessible Product Detail Modal -->
+  <div
+    id="product-modal"
+    role="dialog"
+    aria-modal="true"
+    aria-labelledby="modal-title"
+    class="hidden fixed inset-0 z-50 bg-stone-950/60 backdrop-blur-sm p-4 flex items-center justify-center overflow-y-auto"
+  >
+    <div class="bg-white dark:bg-stone-900 rounded-3xl max-w-2xl w-full overflow-hidden border border-brand-sage-200 dark:border-stone-700 shadow-2xl my-8">
+      <div class="relative h-56 sm:h-64">
+        <img id="modal-image" src="" alt="" referrerpolicy="no-referrer" class="w-full h-full object-cover" />
+        <button
+          id="close-modal-btn"
+          type="button"
+          aria-label="Tutup detail menu"
+          class="absolute top-4 right-4 w-10 h-10 rounded-full bg-white/95 dark:bg-stone-900/95 text-brand-brown-700 dark:text-white flex items-center justify-center shadow-soft hover:scale-105 transition-transform"
+        >
+          <X class="w-5 h-5" />
+        </button>
+      </div>
+
+      <div class="p-6 sm:p-8 space-y-5 max-h-[65vh] overflow-y-auto">
+        <div>
+          <div class="flex flex-wrap items-center gap-2 mb-2">
+            <span id="modal-category" class="text-xs font-bold px-3 py-1 rounded-full bg-brand-sage-100 dark:bg-stone-800 text-brand-sage-600 dark:text-brand-sage-300"></span>
+            <span id="modal-age" class="text-xs font-bold px-3 py-1 rounded-full bg-brand-peach-100 dark:bg-stone-800 text-brand-brown-700 dark:text-brand-peach-200"></span>
+          </div>
+          <h2 id="modal-title" class="text-2xl font-extrabold font-display text-brand-brown-700 dark:text-white"></h2>
+          <p id="modal-price" class="text-xl font-extrabold text-brand-sage-600 dark:text-brand-peach-200 mt-1"></p>
+        </div>
+
+        <p id="modal-desc" class="text-sm text-brand-brown-500 dark:text-stone-300 leading-relaxed"></p>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 text-xs">
+          <div class="bg-brand-cream-50 dark:bg-stone-950 p-4 rounded-2xl border border-brand-sage-100 dark:border-stone-800">
+            <p class="font-bold text-brand-brown-700 dark:text-white mb-1">Tekstur Makanan</p>
+            <p id="modal-texture" class="text-brand-brown-500 dark:text-stone-300"></p>
+          </div>
+          <div class="bg-brand-cream-50 dark:bg-stone-950 p-4 rounded-2xl border border-brand-sage-100 dark:border-stone-800">
+            <p class="font-bold text-brand-brown-700 dark:text-white mb-1">Cara Penyimpanan</p>
+            <p id="modal-storage" class="text-brand-brown-500 dark:text-stone-300"></p>
+          </div>
+        </div>
+
+        <div>
+          <h3 class="text-sm font-bold text-brand-brown-700 dark:text-white mb-2">Komposisi Bahan</h3>
+          <ul id="modal-ingredients" class="space-y-1.5 text-sm text-brand-brown-500 dark:text-stone-300"></ul>
+        </div>
+
+        <div class="bg-brand-sage-50/70 dark:bg-stone-950 p-4 rounded-2xl border border-brand-sage-200/70 dark:border-stone-800">
+          <div class="flex items-center gap-2 mb-2">
+            <CheckCircle2 class="w-4 h-4 text-brand-sage-600" />
+            <h3 class="text-sm font-bold text-brand-brown-700 dark:text-white">
+              Informasi Nutrisi (Contoh / Perlu Verifikasi Lab)
+            </h3>
+          </div>
+          <div id="modal-nutrition" class="grid grid-cols-2 gap-2 text-xs mb-2"></div>
+          <p id="modal-nutrition-note" class="text-[11px] text-brand-brown-400 dark:text-stone-400 italic"></p>
+        </div>
+
+        <div class="pt-2 flex flex-col sm:flex-row gap-3">
+          <a
+            id="modal-order-link"
+            href="#"
+            target="_blank"
+            rel="noopener noreferrer"
+            class="flex-1 inline-flex items-center justify-center gap-2 bg-brand-brown-500 hover:bg-brand-brown-600 text-white font-bold px-6 py-3 rounded-full text-sm transition-colors"
+          >
+            <MessageCircle class="w-4 h-4" />
+            <span>Pesan Sekarang via WhatsApp</span>
+          </a>
+        </div>
+      </div>
+    </div>
+  </div>
+</Layout>
+
+<script define:vars={{ productsData: products, whatsappNumber: siteConfig.whatsappNumber }}>
+  (function () {
+    var activeCategory = 'all';
+    var searchTerm = '';
+
+    var cards = Array.from(document.querySelectorAll('.product-card'));
+    var filterButtons = Array.from(document.querySelectorAll('.product-filter-btn'));
+    var searchInput = document.getElementById('product-search');
+    var countEl = document.getElementById('product-count');
+    var emptyState = document.getElementById('product-empty-state');
+    var resetBtn = document.getElementById('reset-product-filters');
+
+    function updateFilterStyles() {
+      filterButtons.forEach(function (btn) {
+        var cat = btn.getAttribute('data-category');
+        var isActive = cat === activeCategory;
+        btn.classList.toggle('bg-brand-brown-500', isActive);
+        btn.classList.toggle('text-white', isActive);
+        btn.classList.toggle('bg-brand-cream-100', !isActive);
+        btn.classList.toggle('dark:bg-stone-800', !isActive);
+        btn.classList.toggle('text-brand-brown-600', !isActive);
+        btn.classList.toggle('dark:text-stone-300', !isActive);
+      });
+    }
+
+    function applyFilters() {
+      var visibleCount = 0;
+      cards.forEach(function (card) {
+        var cardCat = card.getAttribute('data-category') || '';
+        var cardSearch = card.getAttribute('data-search') || '';
+        var matchesCategory = activeCategory === 'all' || cardCat === activeCategory;
+        var matchesSearch = !searchTerm || cardSearch.indexOf(searchTerm) !== -1;
+        var show = matchesCategory && matchesSearch;
+        card.classList.toggle('hidden', !show);
+        if (show) visibleCount++;
+      });
+
+      if (countEl) {
+        countEl.textContent = 'Menampilkan ' + visibleCount + ' menu MPASI';
+      }
+      if (emptyState) {
+        emptyState.classList.toggle('hidden', visibleCount > 0);
+      }
+    }
+
+    filterButtons.forEach(function (btn) {
+      btn.addEventListener('click', function () {
+        activeCategory = btn.getAttribute('data-category') || 'all';
+        updateFilterStyles();
+        applyFilters();
+      });
+    });
+
+    if (searchInput) {
+      searchInput.addEventListener('input', function (e) {
+        searchTerm = (e.target.value || '').trim().toLowerCase();
+        applyFilters();
+      });
+    }
+
+    if (resetBtn) {
+      resetBtn.addEventListener('click', function () {
+        activeCategory = 'all';
+        searchTerm = '';
+        if (searchInput) searchInput.value = '';
+        updateFilterStyles();
+        applyFilters();
+      });
+    }
+
+    // Modal handling
+    var modal = document.getElementById('product-modal');
+    var closeBtn = document.getElementById('close-modal-btn');
+
+    function openDetail(slug) {
+      var product = productsData.find(function (p) {
+        return p.slug === slug;
+      });
+      if (!product || !modal) return;
+
+      document.getElementById('modal-image').src = product.image;
+      document.getElementById('modal-image').alt = product.imageAlt;
+      document.getElementById('modal-category').textContent = product.category;
+      document.getElementById('modal-age').textContent = product.ageRecommendation;
+      document.getElementById('modal-title').textContent = product.name;
+      document.getElementById('modal-price').textContent =
+        product.priceFormatted + (product.isDemoPrice ? ' (Contoh Harga)' : '');
+      document.getElementById('modal-desc').textContent = product.fullDesc;
+      document.getElementById('modal-texture').textContent = product.texture;
+      document.getElementById('modal-storage').textContent = product.storageInfo;
+      document.getElementById('modal-nutrition-note').textContent = product.nutritionNote;
+
+      var ingList = document.getElementById('modal-ingredients');
+      ingList.innerHTML = '';
+      product.ingredients.forEach(function (ing) {
+        var li = document.createElement('li');
+        li.className = 'flex items-start gap-2';
+        li.innerHTML = '<span class="text-brand-sage-500 font-bold">•</span><span>' + ing + '</span>';
+        ingList.appendChild(li);
+      });
+
+      var nutGrid = document.getElementById('modal-nutrition');
+      nutGrid.innerHTML = '';
+      product.nutritionInfo.forEach(function (n) {
+        var box = document.createElement('div');
+        box.className = 'bg-white dark:bg-stone-900 p-2.5 rounded-xl border border-brand-sage-100 dark:border-stone-800';
+        box.innerHTML =
+          '<p class="text-[11px] text-brand-brown-400 dark:text-stone-400">' +
+          n.label +
+          '</p><p class="font-bold text-brand-brown-700 dark:text-white">' +
+          n.value +
+          '</p>';
+        nutGrid.appendChild(box);
+      });
+
+      var msg = encodeURIComponent(
+        'Halo Mommymo, saya ingin memesan *' +
+          product.name +
+          '* (' +
+          product.ageRecommendation +
+          '). Mohon info ketersediaan dan pengiriman.'
+      );
+      document.getElementById('modal-order-link').href =
+        'https://wa.me/' + whatsappNumber + '?text=' + msg;
+
+      modal.classList.remove('hidden');
+      document.body.classList.add('overflow-hidden');
+    }
+
+    function closeModal() {
+      if (!modal) return;
+      modal.classList.add('hidden');
+      document.body.classList.remove('overflow-hidden');
+    }
+
+    document.querySelectorAll('[data-open-detail]').forEach(function (btn) {
+      btn.addEventListener('click', function () {
+        openDetail(btn.getAttribute('data-open-detail'));
+      });
+    });
+
+    if (closeBtn) closeBtn.addEventListener('click', closeModal);
+    if (modal) {
+      modal.addEventListener('click', function (e) {
+        if (e.target === modal) closeModal();
+      });
+    }
+    document.addEventListener('keydown', function (e) {
+      if (e.key === 'Escape') closeModal();
+    });
+
+    // Apply URL query parameters (?kategori=... or ?produk=...)
+    var params = new URLSearchParams(window.location.search);
+    var qCat = params.get('kategori');
+    var qProd = params.get('produk');
+    if (qCat) {
+      activeCategory = qCat;
+      updateFilterStyles();
+      applyFilters();
+    }
+    if (qProd) {
+      openDetail(qProd);
+    }
+  })();
+</script>

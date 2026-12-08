@@ -1,4 +1,6 @@
 ---
+import { siteConfig } from '../data/site';
+
 export interface Props {
   title?: string;
   description?: string;
@@ -10,64 +12,76 @@ export interface Props {
   modifiedTime?: string;
   tags?: string[];
   schema?: Record<string, any> | Array<Record<string, any>>;
+  noindex?: boolean;
 }
 
 const {
-  title = 'Mommymo | Panduan MPASI, Gizi Balita & Kremesan Momacy',
-  description = 'Mommymo adalah media terpercaya seputar tips MPASI, variasi makanan balita, dan asupan gizi anak. Temukan Kremesan Momacy agar waktu makan si kecil lebih lahap dan menyenangkan!',
+  title = `${siteConfig.brandName} | ${siteConfig.productBrand} — ${siteConfig.tagline}`,
+  description = siteConfig.heroDescription,
   image = 'https://images.unsplash.com/photo-1594824813583-9b168673f8e6?q=80&w=1200&auto=format&fit=crop',
-  canonical = Astro.url.href,
+  canonical = Astro.url.pathname,
   type = 'website',
-  author = 'Mommymo Parenting & Nutrition Team',
+  author = 'Tim Edukasi Mommymo',
   publishedTime,
   modifiedTime,
   tags = [],
   schema,
+  noindex = false,
 } = Astro.props;
 
-const siteUrl = 'https://mommymo.vercel.app';
+const siteUrl = siteConfig.siteUrl;
 const formattedCanonical = canonical.startsWith('http') ? canonical : `${siteUrl}${canonical}`;
 const formattedImage = image.startsWith('http') ? image : `${siteUrl}${image}`;
+const cleanDescription = description.slice(0, 160);
 
-// Default Schema: Organization
 const defaultOrgSchema = {
   '@context': 'https://schema.org',
   '@type': 'Organization',
-  name: 'Mommymo',
+  name: siteConfig.brandName,
   url: siteUrl,
-  logo: `${siteUrl}/favicon.svg`,
-  description: 'Media edukasi panduan MPASI, gizi anak, dan produk nutrisi ramah anak Kremesan Momacy.',
-  sameAs: [
-    'https://instagram.com/mommymo.id',
-    'https://shopee.co.id/kremesanmomacy',
-    'https://tokopedia.com/kremesanmomacy',
-  ],
+  logo: `${siteUrl}/images/mommymo-logo.jpg`,
+  description: siteConfig.heroDescription,
+  sameAs: [siteConfig.tiktokUrl],
 };
 
-const finalSchemas = schema ? (Array.isArray(schema) ? [defaultOrgSchema, ...schema] : [defaultOrgSchema, schema]) : [defaultOrgSchema];
+const finalSchemas = schema
+  ? Array.isArray(schema)
+    ? [defaultOrgSchema, ...schema]
+    : [defaultOrgSchema, schema]
+  : [defaultOrgSchema];
 ---
 
-<!-- Technical SEO & Meta Tags Dasar -->
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-<meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1" />
+<meta
+  name="robots"
+  content={
+    noindex
+      ? 'noindex, nofollow'
+      : 'index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1'
+  }
+/>
 <title>{title}</title>
-<meta name="description" content={description.slice(0, 160)} />
+<meta name="description" content={cleanDescription} />
 <meta name="author" content={author} />
 <link rel="canonical" href={formattedCanonical} />
-<link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+<link rel="icon" type="image/jpeg" href="/images/mommymo-logo.jpg" />
 
-<!-- Preconnect Google Fonts untuk Optimasi Core Web Vitals -->
+<!-- Google Fonts (font-display=swap & preconnect for Core Web Vitals) -->
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link
+  href="https://fonts.googleapis.com/css2?family=Nunito:wght@600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap"
+  rel="stylesheet"
+/>
 
-<!-- Open Graph / Facebook -->
+<!-- Open Graph -->
 <meta property="og:type" content={type} />
 <meta property="og:url" content={formattedCanonical} />
 <meta property="og:title" content={title} />
-<meta property="og:description" content={description.slice(0, 160)} />
+<meta property="og:description" content={cleanDescription} />
 <meta property="og:image" content={formattedImage} />
-<meta property="og:site_name" content="Mommymo" />
+<meta property="og:site_name" content={siteConfig.brandName} />
 <meta property="og:locale" content="id_ID" />
 
 {type === 'article' && publishedTime && (
@@ -87,12 +101,10 @@ const finalSchemas = schema ? (Array.isArray(schema) ? [defaultOrgSchema, ...sch
 <meta name="twitter:card" content="summary_large_image" />
 <meta name="twitter:url" content={formattedCanonical} />
 <meta name="twitter:title" content={title} />
-<meta name="twitter:description" content={description.slice(0, 160)} />
+<meta name="twitter:description" content={cleanDescription} />
 <meta name="twitter:image" content={formattedImage} />
-<meta name="twitter:creator" content="@mommymo" />
 
-<!-- Structured Data (JSON-LD) -->
+<!-- Structured Data (Schema.org JSON-LD) -->
 {finalSchemas.map((sch) => (
   <script type="application/ld+json" set:html={JSON.stringify(sch)} />
 ))}
-

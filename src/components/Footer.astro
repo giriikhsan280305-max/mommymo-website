@@ -1,85 +1,66 @@
 ---
-// src/components/Footer.astro
+import { MessageCircle, Clock, ExternalLink, Heart } from 'lucide-astro';
+import MommymoLogo from '../assets/MommymoLogo.astro';
+import { blogCategories } from '../data/articles';
+import { buildWhatsAppUrl, siteConfig } from '../data/site';
+
 const currentYear = new Date().getFullYear();
+const waLink = buildWhatsAppUrl('Halo Mommymo, saya ingin bertanya tentang menu Momacy MPASI.');
 ---
 
-<footer class="bg-brand-cream-100 dark:bg-stone-950 border-t border-brand-pink-100 dark:border-stone-800 transition-colors pt-16 pb-12">
+<footer class="bg-white dark:bg-stone-900 border-t border-brand-sage-200/70 dark:border-stone-800 transition-colors pt-16 pb-10">
   <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-    <div class="grid grid-cols-1 md:grid-cols-4 gap-10">
-      
-      <!-- Brand & Mission Column -->
-      <div class="md:col-span-1 space-y-4">
-        <a href="/" class="flex items-center gap-3">
-          <div class="w-10 h-10 rounded-2xl bg-gradient-to-tr from-brand-pink-300 to-brand-peach-200 flex items-center justify-center shadow-soft">
-            <span class="text-xl">🥣</span>
+    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-10">
+      <!-- Brand -->
+      <div class="space-y-4">
+        <a href="/" class="inline-flex items-center gap-3 group">
+          <MommymoLogo size="md" />
+          <div>
+            <span class="block text-xl font-extrabold font-display text-brand-brown-700 dark:text-white leading-none">
+              {siteConfig.brandName}
+            </span>
+            <span class="block text-[11px] font-semibold text-brand-sage-600 dark:text-brand-sage-300 mt-0.5">
+              {siteConfig.productBrand}
+            </span>
           </div>
-          <span class="text-2xl font-bold font-display text-brand-brown-800 dark:text-white">
-            mommy<span class="text-brand-pink-300">mo</span>
-          </span>
         </a>
-        <p class="text-sm text-brand-brown-600 dark:text-stone-300 leading-relaxed">
-          Sahabat terpercaya bunda dalam mendampingi fase emas tumbuh kembang buah hati dengan panduan MPASI teruji, tips nutrisi seimbang, serta kelezatan Kremesan Momacy.
+        <p class="text-sm text-brand-brown-400 dark:text-stone-300 leading-relaxed">
+          {siteConfig.heroDescription}
         </p>
-        <div class="flex items-center gap-3 pt-2">
-          <a
-            href="https://instagram.com"
-            target="_blank"
-            rel="noopener noreferrer"
-            aria-label="Instagram Mommymo"
-            class="w-9 h-9 rounded-full bg-white dark:bg-stone-800 flex items-center justify-center text-brand-brown-600 dark:text-stone-300 hover:text-brand-pink-300 dark:hover:text-brand-pink-300 shadow-sm transition-transform hover:-translate-y-1"
-          >
-            📸
-          </a>
-          <a
-            href="https://shopee.co.id"
-            target="_blank"
-            rel="noopener noreferrer"
-            aria-label="Shopee Kremesan Momacy"
-            class="w-9 h-9 rounded-full bg-white dark:bg-stone-800 flex items-center justify-center text-brand-brown-600 dark:text-stone-300 hover:text-brand-peach-300 shadow-sm transition-transform hover:-translate-y-1"
-          >
-            🛍️
-          </a>
-          <a
-            href="https://wa.me"
-            target="_blank"
-            rel="noopener noreferrer"
-            aria-label="WhatsApp Mommymo"
-            class="w-9 h-9 rounded-full bg-white dark:bg-stone-800 flex items-center justify-center text-brand-brown-600 dark:text-stone-300 hover:text-emerald-500 shadow-sm transition-transform hover:-translate-y-1"
-          >
-            💬
-          </a>
-        </div>
+        <p class="text-xs font-semibold text-brand-peach-500 dark:text-brand-peach-300 italic">
+          "{siteConfig.tagline}"
+        </p>
       </div>
 
-      <!-- Quick Links -->
+      <!-- Navigasi -->
       <div>
-        <h3 class="text-base font-bold text-brand-brown-800 dark:text-white mb-4">
-          Navigasi Utama
+        <h3 class="text-sm font-bold uppercase tracking-wider text-brand-brown-700 dark:text-white mb-4">
+          Navigasi
         </h3>
         <ul class="space-y-2.5 text-sm">
           <li>
-            <a href="/" class="text-brand-brown-600 dark:text-stone-300 hover:text-brand-pink-300 transition-colors">
-              Beranda
+            <a href="/" class="text-brand-brown-400 dark:text-stone-300 hover:text-brand-sage-600 dark:hover:text-brand-sage-200 transition-colors">
+              Home
             </a>
           </li>
           <li>
-            <a href="/blog" class="text-brand-brown-600 dark:text-stone-300 hover:text-brand-pink-300 transition-colors">
-              Blog Gizi & MPASI
+            <a href="/menu" class="text-brand-brown-400 dark:text-stone-300 hover:text-brand-sage-600 dark:hover:text-brand-sage-200 transition-colors">
+              Menu Produk
             </a>
           </li>
           <li>
-            <a href="/produk" class="text-brand-brown-600 dark:text-stone-300 hover:text-brand-pink-300 transition-colors">
-              Kremesan Momacy
+            <a href="/tentang-kami" class="text-brand-brown-400 dark:text-stone-300 hover:text-brand-sage-600 dark:hover:text-brand-sage-200 transition-colors">
+              Tentang Kami
             </a>
           </li>
           <li>
-            <a href="/about" class="text-brand-brown-600 dark:text-stone-300 hover:text-brand-pink-300 transition-colors">
-              Tentang Mommymo
+            <a href="/blog" class="text-brand-brown-400 dark:text-stone-300 hover:text-brand-sage-600 dark:hover:text-brand-sage-200 transition-colors">
+              Blog Edukasi MPASI
             </a>
           </li>
           <li>
-            <a href="/kontak" class="text-brand-brown-600 dark:text-stone-300 hover:text-brand-pink-300 transition-colors">
-              Hubungi Kami
+            <a href="/faq" class="text-brand-brown-400 dark:text-stone-300 hover:text-brand-sage-600 dark:hover:text-brand-sage-200 transition-colors">
+              FAQ & Kontak
             </a>
           </li>
         </ul>
@@ -87,57 +68,78 @@ const currentYear = new Date().getFullYear();
 
       <!-- Kategori Blog -->
       <div>
-        <h3 class="text-base font-bold text-brand-brown-800 dark:text-white mb-4">
-          Topik Pembahasan
+        <h3 class="text-sm font-bold uppercase tracking-wider text-brand-brown-700 dark:text-white mb-4">
+          Kategori Blog
         </h3>
-        <ul class="space-y-2.5 text-sm">
-          <li>
-            <a href="/blog" class="text-brand-brown-600 dark:text-stone-300 hover:text-brand-pink-300 transition-colors">
-              🥣 Panduan MPASI Bayi 6-12 Bulan
-            </a>
-          </li>
-          <li>
-            <a href="/blog" class="text-brand-brown-600 dark:text-stone-300 hover:text-brand-pink-300 transition-colors">
-              🥦 Variasi Makanan Balita 1-5 Tahun
-            </a>
-          </li>
-          <li>
-            <a href="/blog" class="text-brand-brown-600 dark:text-stone-300 hover:text-brand-pink-300 transition-colors">
-              🍗 Asupan Protein & Gizi Anak
-            </a>
-          </li>
-          <li>
-            <a href="/blog" class="text-brand-brown-600 dark:text-stone-300 hover:text-brand-pink-300 transition-colors">
-              💡 Tips Mengatasi Anak GTM
-            </a>
-          </li>
+        <ul class="space-y-2 text-sm">
+          {blogCategories.map((cat) => (
+            <li>
+              <a
+                href={`/blog?kategori=${encodeURIComponent(cat)}`}
+                class="text-brand-brown-400 dark:text-stone-300 hover:text-brand-sage-600 dark:hover:text-brand-sage-200 transition-colors"
+              >
+                {cat}
+              </a>
+            </li>
+          ))}
         </ul>
       </div>
 
-      <!-- Info Produk & Legalitas -->
-      <div>
-        <h3 class="text-base font-bold text-brand-brown-800 dark:text-white mb-4">
-          Kremesan Momacy
+      <!-- Kontak & Social Media -->
+      <div class="space-y-4">
+        <h3 class="text-sm font-bold uppercase tracking-wider text-brand-brown-700 dark:text-white">
+          Kontak & Media Sosial
         </h3>
-        <p class="text-sm text-brand-brown-600 dark:text-stone-300 mb-3">
-          Kremesan gurih bernutrisi, diproses higienis dari kaldu ayam asli tanpa MSG berlebih & tanpa pengawet.
-        </p>
-        <div class="bg-white/80 dark:bg-stone-900/80 p-3.5 rounded-2xl border border-brand-pink-100 dark:border-stone-800 text-xs text-brand-brown-700 dark:text-stone-300 space-y-1">
-          <p class="font-semibold text-brand-brown-800 dark:text-brand-pink-200">✅ 100% Halal Indonesia</p>
-          <p class="font-semibold text-brand-brown-800 dark:text-brand-pink-200">✅ Izin Edar P-IRT / BPOM</p>
-          <p class="font-semibold text-brand-brown-800 dark:text-brand-pink-200">✅ Ramah Bayi & Balita</p>
+        <ul class="space-y-3 text-sm text-brand-brown-400 dark:text-stone-300">
+          <li class="flex items-start gap-2.5">
+            <MessageCircle class="w-4 h-4 text-brand-sage-500 mt-0.5 flex-shrink-0" />
+            <div>
+              <a
+                href={waLink}
+                target="_blank"
+                rel="noopener noreferrer"
+                class="font-medium text-brand-brown-600 dark:text-stone-200 hover:text-brand-sage-600 transition-colors"
+              >
+                {siteConfig.whatsappDisplay}
+              </a>
+            </div>
+          </li>
+          <li class="flex items-start gap-2.5">
+            <Clock class="w-4 h-4 text-brand-brown-400 mt-0.5 flex-shrink-0" />
+            <span>{siteConfig.operatingHours}</span>
+          </li>
+        </ul>
+
+        <div class="pt-2 flex flex-wrap gap-2.5">
+          <a
+            href={siteConfig.tiktokUrl}
+            target="_blank"
+            rel="noopener noreferrer"
+            class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-full bg-brand-cream-100 dark:bg-stone-800 border border-brand-sage-200 dark:border-stone-700 text-xs font-semibold text-brand-brown-600 dark:text-stone-200 hover:bg-brand-sage-100 dark:hover:bg-stone-700 transition-colors"
+          >
+            <span>TikTok {siteConfig.tiktokHandle}</span>
+            <ExternalLink class="w-3.5 h-3.5" />
+          </a>
+          <a
+            href={waLink}
+            target="_blank"
+            rel="noopener noreferrer"
+            class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-full bg-brand-sage-100 dark:bg-stone-800 border border-brand-sage-300/60 dark:border-stone-700 text-xs font-semibold text-brand-brown-700 dark:text-brand-sage-200 hover:bg-brand-sage-200 transition-colors"
+          >
+            <span>WhatsApp</span>
+            <ExternalLink class="w-3.5 h-3.5" />
+          </a>
         </div>
       </div>
-
     </div>
 
-    <!-- Bottom Line -->
-    <div class="mt-12 pt-8 border-t border-brand-pink-100 dark:border-stone-800 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-brand-brown-500 dark:text-stone-400">
-      <p>© {currentYear} Mommymo & Kremesan Momacy. All rights reserved.</p>
-      <p class="flex items-center gap-1">
-        Dibuat dengan sepenuh hati ❤️ untuk bunda dan buah hati di seluruh Indonesia
+    <!-- Bottom Bar -->
+    <div class="mt-12 pt-6 border-t border-brand-sage-100 dark:border-stone-800 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-brand-brown-400 dark:text-stone-400">
+      <p>© {currentYear} {siteConfig.brandName} — {siteConfig.productBrand}. All rights reserved.</p>
+      <p class="inline-flex items-center gap-1.5">
+        <span>{siteConfig.tagline}</span>
+        <Heart class="w-3.5 h-3.5 text-brand-peach-400 fill-brand-peach-300" />
       </p>
     </div>
   </div>
 </footer>
-

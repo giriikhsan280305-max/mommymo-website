@@ -1,170 +1,179 @@
 ---
-// src/components/Navbar.astro
+import { Menu, Moon, Sun, ShoppingBag, X } from 'lucide-astro';
+import MommymoLogo from '../assets/MommymoLogo.astro';
+import { siteConfig } from '../data/site';
+
 const navLinks = [
-  { name: 'Beranda', href: '/' },
-  { name: 'Blog Gizi & MPASI', href: '/blog' },
-  { name: 'Kremesan Momacy', href: '/produk' },
-  { name: 'Tentang Kami', href: '/about' },
-  { name: 'Kontak', href: '/kontak' },
+  { name: 'Home', href: '/' },
+  { name: 'Menu Produk', href: '/menu' },
+  { name: 'Tentang Kami', href: '/tentang-kami' },
+  { name: 'Blog', href: '/blog' },
+  { name: 'FAQ & Kontak', href: '/faq' },
 ];
+
+const currentPath = Astro.url.pathname;
+const isActive = (href: string) => {
+  if (href === '/') return currentPath === '/';
+  return currentPath.startsWith(href);
+};
 ---
 
-<header class="sticky top-0 z-50 bg-brand-cream-50/90 dark:bg-stone-900/90 backdrop-blur-md border-b border-brand-pink-100 dark:border-stone-800 transition-colors">
+<header class="sticky top-0 z-50 bg-brand-cream-100/90 dark:bg-stone-950/90 backdrop-blur-md border-b border-brand-sage-200/70 dark:border-stone-800 transition-colors">
   <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
     <div class="flex items-center justify-between h-20">
-      
-      <!-- Logo Brand -->
+      <!-- Brand Logo -->
       <a href="/" class="flex items-center gap-3 group focus:outline-none">
-        <div class="w-11 h-11 rounded-2xl bg-gradient-to-tr from-brand-pink-300 via-brand-peach-200 to-brand-cream-200 flex items-center justify-center shadow-soft transform group-hover:rotate-6 transition-transform">
-          <span class="text-2xl" role="img" aria-label="Mommymo Love">🥣</span>
-        </div>
+        <MommymoLogo size="md" />
         <div class="flex flex-col">
-          <span class="text-2xl font-bold font-display tracking-tight text-brand-brown-800 dark:text-white">
-            mommy<span class="text-brand-pink-300 dark:text-brand-pink-200">mo</span>
+          <span class="text-xl sm:text-2xl font-extrabold font-display tracking-tight text-brand-brown-700 dark:text-white leading-none">
+            {siteConfig.brandName}
           </span>
-          <span class="text-[11px] font-semibold text-brand-brown-400 dark:text-stone-400 tracking-wider uppercase -mt-1">
-            Gizi Anak & Kremesan Momacy
+          <span class="text-[11px] font-semibold text-brand-sage-600 dark:text-brand-sage-300 tracking-wide mt-0.5">
+            {siteConfig.productBrand}
           </span>
         </div>
       </a>
 
-      <!-- Desktop Navigation Links -->
-      <nav class="hidden md:flex items-center gap-7">
+      <!-- Desktop Navigation -->
+      <nav aria-label="Navigasi utama" class="hidden lg:flex items-center gap-7">
         {navLinks.map((link) => (
           <a
             href={link.href}
-            class="text-base font-semibold text-brand-brown-600 dark:text-stone-300 hover:text-brand-pink-300 dark:hover:text-brand-pink-200 transition-colors"
+            aria-current={isActive(link.href) ? 'page' : undefined}
+            class={`text-sm font-semibold transition-colors py-1 border-b-2 ${
+              isActive(link.href)
+                ? 'text-brand-brown-700 dark:text-brand-sage-200 border-brand-sage-400'
+                : 'text-brand-brown-400 dark:text-stone-300 border-transparent hover:text-brand-brown-700 dark:hover:text-white hover:border-brand-peach-300'
+            }`}
           >
             {link.name}
           </a>
         ))}
       </nav>
 
-      <!-- Action Buttons & Dark Mode Toggle -->
-      <div class="hidden md:flex items-center gap-4">
-        <!-- Dark Mode Switcher -->
+      <!-- Desktop Actions -->
+      <div class="hidden lg:flex items-center gap-3">
         <button
           id="theme-toggle"
           type="button"
-          aria-label="Ubah tema mode gelap/terang"
-          class="w-10 h-10 rounded-full bg-brand-cream-100 dark:bg-stone-800 text-brand-brown-600 dark:text-brand-peach-200 flex items-center justify-center hover:bg-brand-pink-100 dark:hover:bg-stone-700 transition-colors shadow-sm focus:outline-none"
+          aria-label="Ubah tema terang atau gelap"
+          class="w-10 h-10 rounded-full bg-white dark:bg-stone-900 border border-brand-sage-200 dark:border-stone-700 text-brand-brown-600 dark:text-brand-peach-200 flex items-center justify-center hover:bg-brand-sage-50 dark:hover:bg-stone-800 transition-colors shadow-sm focus:outline-none focus:ring-2 focus:ring-brand-sage-300"
         >
-          <!-- Sun icon (for dark mode) -->
-          <svg id="theme-toggle-light-icon" class="w-5 h-5 hidden" fill="currentColor" viewBox="0 0 20 20">
-            <path fill-rule="evenodd" d="M10 2a1 1 0 011 1v1a1 1 0 11-2 0V3a1 1 0 011-1zm4 8a4 4 0 11-8 0 4 4 0 018 0zm-.464 4.95l.707.707a1 1 0 001.414-1.414l-.707-.707a1 1 0 00-1.414 1.414zm2.12-10.607a1 1 0 010 1.414l-.706.707a1 1 0 11-1.414-1.414l.707-.707a1 1 0 011.414 0zM17 11a1 1 0 100-2h-1a1 1 0 100 2h1zm-7 4a1 1 0 011 1v1a1 1 0 11-2 0v-1a1 1 0 011-1zM5.05 6.464A1 1 0 106.465 5.05l-.708-.707a1 1 0 00-1.414 1.414l.707.707zm1.414 8.486l-.707.707a1 1 0 01-1.414-1.414l.707-.707a1 1 0 011.414 1.414zM4 11a1 1 0 100-2H3a1 1 0 000 2h1z" clip-rule="evenodd"/>
-          </svg>
-          <!-- Moon icon (for light mode) -->
-          <svg id="theme-toggle-dark-icon" class="w-5 h-5 hidden" fill="currentColor" viewBox="0 0 20 20">
-            <path d="M17.293 13.293A8 8 0 016.707 2.707a8.001 8.001 0 1010.586 10.586z"/>
-          </svg>
+          <Sun id="theme-toggle-light-icon" class="w-4 h-4 hidden" />
+          <Moon id="theme-toggle-dark-icon" class="w-4 h-4 hidden" />
         </button>
 
-        <!-- CTA Button -->
         <a
-          href="/produk"
-          class="inline-flex items-center gap-2 bg-gradient-to-r from-brand-pink-300 via-brand-peach-300 to-brand-peach-200 hover:opacity-95 text-brand-brown-800 font-bold px-5 py-2.5 rounded-full shadow-warm transform hover:-translate-y-0.5 transition-all text-sm"
+          href="/menu"
+          class="inline-flex items-center gap-2 bg-brand-brown-500 hover:bg-brand-brown-600 text-white font-semibold px-5 py-2.5 rounded-full shadow-soft hover:shadow-warm transform hover:-translate-y-0.5 transition-all text-sm"
         >
-          <span>Pesan Kremesan</span>
-          <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M14 5l7 7m0 0l-7 7m7-7H3"/>
-          </svg>
+          <ShoppingBag class="w-4 h-4" />
+          <span>Pesan Sekarang</span>
         </a>
       </div>
 
-      <!-- Mobile Hamburger Button -->
-      <div class="flex items-center gap-2 md:hidden">
+      <!-- Mobile Controls -->
+      <div class="flex items-center gap-2 lg:hidden">
         <button
           id="theme-toggle-mobile"
           type="button"
-          aria-label="Ubah tema"
-          class="p-2 rounded-xl text-brand-brown-600 dark:text-stone-300 bg-brand-cream-100 dark:bg-stone-800"
+          aria-label="Ubah tema terang atau gelap"
+          class="w-10 h-10 rounded-xl bg-white dark:bg-stone-900 border border-brand-sage-200 dark:border-stone-700 text-brand-brown-600 dark:text-brand-peach-200 flex items-center justify-center"
         >
-          <span class="text-lg">🌓</span>
+          <Sun id="theme-toggle-light-icon-mobile" class="w-4 h-4 hidden" />
+          <Moon id="theme-toggle-dark-icon-mobile" class="w-4 h-4 hidden" />
         </button>
+
         <button
           id="mobile-menu-btn"
           type="button"
-          aria-label="Buka navigasi menu"
-          class="p-2 rounded-xl text-brand-brown-600 dark:text-stone-300 hover:bg-brand-pink-100 dark:hover:bg-stone-800 focus:outline-none"
+          aria-label="Buka menu navigasi"
+          aria-expanded="false"
+          aria-controls="mobile-menu"
+          class="w-10 h-10 rounded-xl bg-white dark:bg-stone-900 border border-brand-sage-200 dark:border-stone-700 text-brand-brown-600 dark:text-stone-200 flex items-center justify-center hover:bg-brand-sage-50 dark:hover:bg-stone-800 transition-colors"
         >
-          <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16" />
-          </svg>
+          <Menu id="mobile-menu-open-icon" class="w-5 h-5" />
+          <X id="mobile-menu-close-icon" class="w-5 h-5 hidden" />
         </button>
       </div>
-
     </div>
   </div>
 
-  <!-- Mobile Dropdown Menu -->
-  <div id="mobile-menu" class="hidden md:hidden bg-brand-cream-50 dark:bg-stone-900 border-b border-brand-pink-100 dark:border-stone-800 px-4 pt-2 pb-6 space-y-3">
+  <!-- Mobile Drawer -->
+  <div
+    id="mobile-menu"
+    class="hidden lg:hidden bg-brand-cream-50 dark:bg-stone-950 border-t border-brand-sage-100 dark:border-stone-800 px-4 pt-3 pb-6 space-y-2 shadow-soft"
+  >
     {navLinks.map((link) => (
       <a
         href={link.href}
-        class="block px-3 py-2 rounded-xl text-base font-semibold text-brand-brown-700 dark:text-stone-200 hover:bg-brand-pink-100 dark:hover:bg-stone-800"
+        aria-current={isActive(link.href) ? 'page' : undefined}
+        class={`block px-4 py-2.5 rounded-2xl text-sm font-semibold transition-colors ${
+          isActive(link.href)
+            ? 'bg-brand-sage-100 dark:bg-stone-800 text-brand-brown-700 dark:text-brand-sage-200'
+            : 'text-brand-brown-500 dark:text-stone-300 hover:bg-brand-sage-50 dark:hover:bg-stone-900'
+        }`}
       >
         {link.name}
       </a>
     ))}
     <a
-      href="/produk"
-      class="block text-center bg-gradient-to-r from-brand-pink-300 to-brand-peach-200 text-brand-brown-800 font-bold px-4 py-3 rounded-2xl shadow-sm mt-3"
+      href="/menu"
+      class="mt-3 flex items-center justify-center gap-2 bg-brand-brown-500 hover:bg-brand-brown-600 text-white font-semibold px-4 py-3 rounded-2xl shadow-sm text-sm transition-colors"
     >
-      Pesan Kremesan Momacy Sekarang
+      <ShoppingBag class="w-4 h-4" />
+      <span>Pesan Sekarang</span>
     </a>
   </div>
 </header>
 
 <script is:inline>
-  // Script Toggle Dark Mode
-  const themeToggleDarkIcon = document.getElementById('theme-toggle-dark-icon');
-  const themeToggleLightIcon = document.getElementById('theme-toggle-light-icon');
+  (function () {
+    var lightIcons = [
+      document.getElementById('theme-toggle-light-icon'),
+      document.getElementById('theme-toggle-light-icon-mobile'),
+    ];
+    var darkIcons = [
+      document.getElementById('theme-toggle-dark-icon'),
+      document.getElementById('theme-toggle-dark-icon-mobile'),
+    ];
 
-  function initTheme() {
-    if (localStorage.getItem('color-theme') === 'dark' || (!('color-theme' in localStorage) && window.matchMedia('(prefers-color-scheme: dark)').matches)) {
-      document.documentElement.classList.add('dark');
-      if (themeToggleLightIcon) themeToggleLightIcon.classList.remove('hidden');
-      if (themeToggleDarkIcon) themeToggleDarkIcon.classList.add('hidden');
-    } else {
-      document.documentElement.classList.remove('dark');
-      if (themeToggleLightIcon) themeToggleLightIcon.classList.add('hidden');
-      if (themeToggleDarkIcon) themeToggleDarkIcon.classList.remove('hidden');
+    function syncThemeIcons() {
+      var isDark = document.documentElement.classList.contains('dark');
+      lightIcons.forEach(function (el) {
+        if (el) el.classList.toggle('hidden', !isDark);
+      });
+      darkIcons.forEach(function (el) {
+        if (el) el.classList.toggle('hidden', isDark);
+      });
     }
-  }
 
-  initTheme();
-
-  function toggleThemeAction() {
-    if (document.documentElement.classList.contains('dark')) {
-      document.documentElement.classList.remove('dark');
-      localStorage.setItem('color-theme', 'light');
-      if (themeToggleLightIcon) themeToggleLightIcon.classList.add('hidden');
-      if (themeToggleDarkIcon) themeToggleDarkIcon.classList.remove('hidden');
-    } else {
-      document.documentElement.classList.add('dark');
-      localStorage.setItem('color-theme', 'dark');
-      if (themeToggleLightIcon) themeToggleLightIcon.classList.remove('hidden');
-      if (themeToggleDarkIcon) themeToggleDarkIcon.classList.add('hidden');
+    function toggleTheme() {
+      var isDark = document.documentElement.classList.toggle('dark');
+      localStorage.setItem('color-theme', isDark ? 'dark' : 'light');
+      syncThemeIcons();
     }
-  }
 
-  const themeBtn = document.getElementById('theme-toggle');
-  if (themeBtn) {
-    themeBtn.addEventListener('click', toggleThemeAction);
-  }
+    syncThemeIcons();
 
-  const themeBtnMobile = document.getElementById('theme-toggle-mobile');
-  if (themeBtnMobile) {
-    themeBtnMobile.addEventListener('click', toggleThemeAction);
-  }
+    var desktopBtn = document.getElementById('theme-toggle');
+    var mobileBtn = document.getElementById('theme-toggle-mobile');
+    if (desktopBtn) desktopBtn.addEventListener('click', toggleTheme);
+    if (mobileBtn) mobileBtn.addEventListener('click', toggleTheme);
 
-  // Mobile Menu Toggle
-  const mobileMenuBtn = document.getElementById('mobile-menu-btn');
-  const mobileMenu = document.getElementById('mobile-menu');
-  if (mobileMenuBtn && mobileMenu) {
-    mobileMenuBtn.addEventListener('click', () => {
-      mobileMenu.classList.toggle('hidden');
-    });
-  }
+    var menuBtn = document.getElementById('mobile-menu-btn');
+    var menu = document.getElementById('mobile-menu');
+    var openIcon = document.getElementById('mobile-menu-open-icon');
+    var closeIcon = document.getElementById('mobile-menu-close-icon');
+
+    if (menuBtn && menu) {
+      menuBtn.addEventListener('click', function () {
+        var willOpen = menu.classList.contains('hidden');
+        menu.classList.toggle('hidden', !willOpen);
+        menuBtn.setAttribute('aria-expanded', willOpen ? 'true' : 'false');
+        if (openIcon) openIcon.classList.toggle('hidden', willOpen);
+        if (closeIcon) closeIcon.classList.toggle('hidden', !willOpen);
+      });
+    }
+  })();
 </script>
-
