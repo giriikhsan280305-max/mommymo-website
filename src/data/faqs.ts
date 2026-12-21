@@ -4,71 +4,71 @@ export const faqItems: FaqItem[] = [
   {
     id: 'apa-itu-mpasi',
     topic: 'Dasar MPASI',
-    question: 'Apa itu MPASI?',
+    question: 'Apa itu MPASI dan peran Kremesan & Abon Momacy?',
     answer:
-      'MPASI (Makanan Pendamping ASI) adalah makanan padat maupun semi-padat bergizi yang mulai diberikan kepada bayi di samping ASI (atau susu formula bila ada indikasi medis) ketika ASI saja tidak lagi cukup memenuhi kebutuhan energi dan zat gizi harian bayi.',
+      'MPASI (Makanan Pendamping ASI) adalah makanan padat maupun semi-padat bergizi yang diberikan mendampingi ASI untuk memenuhi kebutuhan energi dan protein harian bayi. Momacy MPASI hadir sebagai booster protein hewani praktis berupa Kremesan dan Abon berbahan daging asli yang lezat ditaburkan di atas bubur tim atau nasi hangat si kecil.',
   },
   {
     id: 'kapan-mulai-mpasi',
     topic: 'Usia Mulai',
-    question: 'Kapan bayi mulai MPASI?',
+    question: 'Usia berapa bayi bisa mengonsumsi produk Kremesan & Abon Momacy?',
     answer:
-      'Mengacu pada rekomendasi umum kesehatan anak (IDAI & WHO), bayi mulai siap menerima MPASI pada usia 6 bulan (180 hari), ditandai dengan kemampuan menahan kepala tegak, duduk dengan sedikit bantuan, mulai tertarik pada makanan, serta refleks menjulurkan lidah berkurang. Konsultasikan dengan dokter anak bila ingin memulai lebih awal atau ada kondisi khusus.',
+      'Seluruh 10 varian Kremesan dan Abon Momacy direkomendasikan untuk bayi usia 8 bulan ke atas yang sudah mulai belajar naik tekstur, maupun balita yang sedang mengalami fase Gerakan Tutup Mulut (GTM). Untuk bayi yang baru belajar mengunyah, kremesan atau abon dapat dihaluskan/dicampur ke dalam bubur hangat sesuai kemampuan makan anak.',
   },
   {
     id: 'memilih-tekstur-mpasi',
     topic: 'Tekstur',
-    question: 'Bagaimana memilih tekstur MPASI sesuai usia si kecil?',
+    question: 'Bagaimana memilih tekstur varian Momacy sesuai kemampuan makan si kecil?',
     answer:
-      'Tekstur MPASI dinaikkan secara bertahap agar kemampuan mengunyah dan bicara bayi berkembang optimal: usia 6–8 bulan berupa bubur saring halus/kental (puree), usia 8–11 bulan berupa makanan cincang halus atau nasi tim lembek, dan usia 12 bulan ke atas mulai beradaptasi ke makanan keluarga yang dipotong kecil.',
+      'Momacy memiliki dua pilihan tekstur: (1) Varian Kremesan Abon (Ayam Kampung & Ikan Lele) bertekstur halus dan lembut, sangat nyaman untuk awal pengenalan taburan lauk; serta (2) Varian Kremesan Kriuk (Otak Sapi, Hati Ayam, Daging Sapi, Ayam Kampung, Gabus, Kembung, Lele, Tengiri) yang gurih renyah namun mudah lumer saat terkena kuah hangat atau air liur.',
   },
   {
     id: 'komposisi-makanan',
     topic: 'Komposisi',
-    question: 'Apa saja komposisi makanan di Momacy MPASI?',
+    question: 'Apa saja komposisi bahan di produk Momacy MPASI?',
     answer:
-      'Setiap menu Momacy MPASI disusun menggunakan bahan pangan utuh seperti sumber karbohidrat (beras organik, kentang, labu), protein hewani (ikan salmon, ayam kampung, daging sapi, hati ayam, telur), sayuran segar, dan lemak tambahan (olive oil, unsalted butter, santan, VCO) tanpa pengawet kimiawi maupun pemanis buatan.',
+      'Varian Kremesan dibuat dari protein hewani asli (otak sapi grassfed, daging sapi grassfed, hati ayam probiotik, ayam kampung, ikan gabus, kembung, lele, atau tengiri), tepung beras (gluten free), kuning telur bebek umbaran (double prohe), garam natural, dan rempah-rempah alami. Varian Abon dibuat dari daging asli, minyak kelapa, garam vulkanik, rempah alami, dan sedikit gula aren—100% bebas 5P (tanpa Pengawet, Penyedap/MSG, Pewarna, Pemanis buatan, dan Pengenyal) serta tanpa santan.',
   },
   {
     id: 'informasi-alergi',
     topic: 'Alergi',
-    question: 'Bagaimana informasi alergi pada produk Momacy MPASI?',
+    question: 'Bagaimana informasi alergen pada produk Momacy MPASI?',
     answer:
-      'Beberapa menu mengandung bahan yang berpotensi memicu alergi pada anak sensitif, seperti ikan (salmon/kembung), telur ayam, atau produk turunan susu (keju/butter). Orang tua wajib membaca daftar komposisi tiap menu dan menginformasikan riwayat alergi si kecil saat memesan melalui WhatsApp.',
+      'Seluruh produk Momacy bebas gluten (menggunakan tepung beras) dan tanpa santan maupun susu/produk olahan susu. Namun, varian Kremesan mengandung kuning telur bebek umbaran dan varian ikan mengandung protein ikan laut/tawar. Pastikan Bunda memeriksa daftar komposisi pada setiap menu bila si kecil memiliki riwayat alergi telur atau ikan.',
   },
   {
     id: 'penyimpanan-produk',
     topic: 'Penyimpanan',
-    question: 'Bagaimana cara penyimpanan produk Momacy MPASI?',
+    question: 'Bagaimana cara penyimpanan produk agar tetap renyah dan higienis?',
     answer:
-      'Untuk menu basah (Puree, Bubur Tim, dan Finger Food), segera simpan di dalam freezer (-18°C) begitu paket tiba. Untuk produk kering seperti Kremesan Momacy, simpan di suhu ruang yang kering dan pastikan kemasan tertutup rapat agar kerenyahannya terjaga.',
+      'Segera tutup kembali kemasan pouch dengan rapat setelah dibuka. Simpan di tempat sejuk dan kering pada suhu ruang, serta hindari paparan udara terbuka, kelembapan tinggi, atau sinar matahari langsung agar kerenyahan dan kualitas rasa tetap terjaga.',
   },
   {
     id: 'masa-simpan',
     topic: 'Masa Simpan',
     question: 'Berapa lama masa simpan produk Momacy MPASI?',
     answer:
-      'Contoh panduan penyimpanan demo: menu beku bertahan hingga sekitar 14–30 hari di dalam freezer yang stabil suhunya, atau maksimal 24 jam di chiller bawah. Setelah dihangatkan, makanan sebaiknya langsung dihabiskan dalam maksimal 2 jam. Data umur simpan final mengikuti hasil uji ketahanan produk aktual.',
+      'Karena dibuat tanpa bahan pengawet kimiawi, setiap kemasan Momacy dilengkapi informasi tanggal kedaluwarsa (expired date) resmi pada label kemasan. Setelah kemasan dibuka, disarankan untuk selalu menutup rapat ziplock dan menghabiskannya selagi tekstur masih renyah optimal.',
   },
   {
     id: 'cara-pemesanan',
     topic: 'Pemesanan',
-    question: 'Bagaimana cara pemesanan Momacy MPASI?',
+    question: 'Bagaimana cara memesan produk Momacy MPASI?',
     answer:
-      'Anda dapat membuka halaman Menu Produk (/menu), memilih varian sesuai usia bayi, melihat detail komposisi, lalu menekan tombol "Pesan Sekarang". Pesanan Anda akan langsung terhubung ke format pesan WhatsApp admin Mommymo untuk konfirmasi stok dan jadwal kirim.',
+      'Buka halaman Menu Produk (/menu), klik "Detail Menu" pada varian yang diinginkan, pilih ukuran kemasan (50g/100g untuk Abon atau 80g/125g untuk Kremesan) beserta jumlahnya, lalu klik "Pesan Sekarang via WhatsApp". Pesanan Anda akan otomatis terformat rapi ke WhatsApp resmi Mommymo (+62 813-2518-8976).',
   },
   {
     id: 'pembayaran',
     topic: 'Pembayaran',
     question: 'Bagaimana metode pembayaran yang tersedia?',
     answer:
-      'Pembayaran dapat dilakukan melalui transfer bank atau QRIS setelah admin mengonfirmasi ketersediaan menu dan total ongkos kirim melalui WhatsApp. (Detail nomor rekening resmi akan diinformasikan saat konfirmasi pesanan).',
+      'Pembayaran dilakukan dengan mudah melalui transfer bank atau QRIS setelah admin Mommymo mengonfirmasi ketersediaan stok varian dan rincian ongkos kirim ke alamat Anda melalui WhatsApp.',
   },
   {
     id: 'pengiriman',
     topic: 'Pengiriman',
-    question: 'Apakah tersedia pengiriman ke luar kota?',
+    question: 'Apakah Mommymo melayani pengiriman ke seluruh Indonesia?',
     answer:
-      'Untuk menu kering seperti Kremesan Momacy dapat dikirim ke seluruh Indonesia menggunakan ekspedisi reguler. Sementara untuk menu MPASI segar/beku, disarankan menggunakan pengiriman instan/same-day atau layanan berpendingin (cold chain) agar kualitas nutrisi tetap terjaga. Cakupan area pengiriman dapat dikonfirmasi via WhatsApp.',
+      'Ya! Karena Kremesan dan Abon Momacy merupakan produk kering (dry food) yang dikemas higienis dan kedap udara, pengiriman dapat menjangkau berbagai kota di seluruh Indonesia menggunakan ekspedisi reguler maupun pengiriman instan untuk area terdekat.',
   },
 ];

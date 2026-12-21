@@ -7,6 +7,9 @@ import { blogCategories } from '../../data/articles';
 import { getAllPosts } from '../../lib/notion';
 import { siteConfig } from '../../data/site';
 
+export const prerender = false;
+Astro.response.headers.set('Cache-Control', 'public, s-maxage=60, stale-while-revalidate=300');
+
 const posts = await getAllPosts();
 const featuredPost = posts[0];
 const gridPosts = posts;

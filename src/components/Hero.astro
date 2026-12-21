@@ -1,13 +1,20 @@
 ---
-import { ArrowRight, BookOpen, Heart, Sparkles } from 'lucide-astro';
+import { ArrowRight, BookOpen, CheckCircle2, Heart, ShieldCheck, Sparkles } from 'lucide-astro';
 import MommymoLogo from '../assets/MommymoLogo.astro';
 import { siteConfig } from '../data/site';
+
+const trustBadges = [
+  '100% Daging & Ikan Asli',
+  'Gluten Free',
+  'Tanpa MSG & Santan',
+  'Alat Masak SUS 304',
+];
 ---
 
-<section class="relative overflow-hidden pt-10 pb-16 md:pt-16 md:pb-24 bg-gradient-to-b from-brand-cream-100 via-brand-cream-50 to-white dark:from-stone-950 dark:via-stone-950 dark:to-stone-900">
-  <!-- Soft Pastel Background Blobs -->
-  <div class="absolute -top-24 -left-24 w-96 h-96 rounded-full bg-brand-sage-200/40 dark:bg-brand-sage-600/10 blur-3xl pointer-events-none"></div>
-  <div class="absolute top-28 -right-24 w-96 h-96 rounded-full bg-brand-peach-200/45 dark:bg-brand-peach-500/10 blur-3xl pointer-events-none"></div>
+<section class="relative overflow-hidden pt-10 pb-16 md:pt-14 md:pb-24 bg-gradient-to-b from-brand-cream-100 via-brand-cream-50 to-white dark:from-stone-950 dark:via-stone-950 dark:to-stone-900">
+  <!-- Soft Vibrant Background Accents -->
+  <div class="absolute -top-24 -left-24 w-96 h-96 rounded-full bg-brand-sage-200/35 dark:bg-brand-sage-600/10 blur-3xl pointer-events-none"></div>
+  <div class="absolute top-24 -right-24 w-96 h-96 rounded-full bg-brand-peach-200/40 dark:bg-brand-peach-500/10 blur-3xl pointer-events-none"></div>
 
   <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
     <div class="grid grid-cols-1 lg:grid-cols-12 gap-12 items-center">
@@ -16,18 +23,18 @@ import { siteConfig } from '../data/site';
         <!-- Logo & Tagline Pill -->
         <div class="inline-flex items-center gap-3 px-4 py-2 rounded-full bg-white dark:bg-stone-900 border border-brand-sage-200 dark:border-stone-700 shadow-soft">
           <MommymoLogo size="sm" />
-          <div class="text-left">
+          <div class="text-left pr-1">
             <span class="block text-xs font-extrabold text-brand-brown-700 dark:text-white leading-tight">
               {siteConfig.brandName} · {siteConfig.productBrand}
             </span>
-            <span class="block text-[11px] font-medium text-brand-sage-600 dark:text-brand-sage-300">
+            <span class="block text-[11px] font-semibold text-brand-sage-600 dark:text-brand-sage-300">
               {siteConfig.tagline}
             </span>
           </div>
         </div>
 
         <!-- Primary H1 -->
-        <h1 class="text-3xl sm:text-4xl lg:text-5xl font-extrabold font-display leading-[1.18] text-brand-brown-700 dark:text-white">
+        <h1 class="text-3xl sm:text-4xl lg:text-[46px] font-extrabold font-display leading-[1.16] text-brand-brown-700 dark:text-white">
           {siteConfig.heroHeadline}
         </h1>
 
@@ -36,13 +43,23 @@ import { siteConfig } from '../data/site';
           {siteConfig.heroDescription}
         </p>
 
+        <!-- Micro Trust Pills -->
+        <div class="flex flex-wrap items-center justify-center lg:justify-start gap-2">
+          {trustBadges.map((badge) => (
+            <span class="inline-flex items-center gap-1.5 text-xs font-semibold px-3 py-1.5 rounded-full bg-white/90 dark:bg-stone-900 border border-brand-sage-200/80 dark:border-stone-800 text-brand-brown-600 dark:text-stone-200 shadow-sm">
+              <CheckCircle2 class="w-3.5 h-3.5 text-brand-sage-500 flex-shrink-0" />
+              <span>{badge}</span>
+            </span>
+          ))}
+        </div>
+
         <!-- Primary & Secondary CTAs -->
-        <div class="pt-2 flex flex-col sm:flex-row items-center justify-center lg:justify-start gap-4">
+        <div class="pt-2 flex flex-col sm:flex-row items-center justify-center lg:justify-start gap-3.5">
           <a
             href="/menu"
-            class="w-full sm:w-auto inline-flex items-center justify-center gap-2.5 bg-brand-brown-500 hover:bg-brand-brown-600 text-white font-semibold px-7 py-3.5 rounded-full shadow-soft hover:shadow-warm transform hover:-translate-y-0.5 transition-all text-sm sm:text-base"
+            class="w-full sm:w-auto inline-flex items-center justify-center gap-2.5 bg-brand-brown-500 hover:bg-brand-brown-600 text-white font-bold px-7 py-3.5 rounded-full shadow-soft hover:shadow-warm transform hover:-translate-y-0.5 transition-all text-sm sm:text-base"
           >
-            <span>Jelajahi Menu MPASI</span>
+            <span>Jelajahi 10 Menu Momacy</span>
             <ArrowRight class="w-4 h-4" />
           </a>
 
@@ -51,23 +68,23 @@ import { siteConfig } from '../data/site';
             class="w-full sm:w-auto inline-flex items-center justify-center gap-2 bg-white dark:bg-stone-900 hover:bg-brand-sage-50 dark:hover:bg-stone-800 text-brand-brown-700 dark:text-stone-100 font-semibold px-6 py-3.5 rounded-full border border-brand-sage-300 dark:border-stone-700 transition-colors text-sm sm:text-base"
           >
             <BookOpen class="w-4 h-4 text-brand-sage-500" />
-            <span>Pelajari MPASI</span>
+            <span>Pelajari Tips MPASI</span>
           </a>
         </div>
 
-        <!-- Gentle Highlights (Factual, non-fabricated) -->
+        <!-- Accurate Brand Metrics -->
         <div class="pt-6 grid grid-cols-3 gap-4 border-t border-brand-sage-200/70 dark:border-stone-800 max-w-xl mx-auto lg:mx-0">
           <div>
-            <p class="text-sm sm:text-base font-bold text-brand-brown-700 dark:text-white">6+ Bulan</p>
-            <p class="text-xs text-brand-brown-400 dark:text-stone-400">Tekstur Bertahap</p>
+            <p class="text-base sm:text-lg font-extrabold font-display text-brand-brown-700 dark:text-white">8+ Bulan</p>
+            <p class="text-xs text-brand-brown-400 dark:text-stone-400">Usia Rekomendasi</p>
           </div>
           <div>
-            <p class="text-sm sm:text-base font-bold text-brand-brown-700 dark:text-white">Bahan Alami</p>
-            <p class="text-xs text-brand-brown-400 dark:text-stone-400">Tanpa Pengawet</p>
+            <p class="text-base sm:text-lg font-extrabold font-display text-brand-brown-700 dark:text-white">10 Varian</p>
+            <p class="text-xs text-brand-brown-400 dark:text-stone-400">Double Protein Hewani</p>
           </div>
           <div>
-            <p class="text-sm sm:text-base font-bold text-brand-brown-700 dark:text-white">Praktis</p>
-            <p class="text-xs text-brand-brown-400 dark:text-stone-400">Ramah Ibu Bekerja</p>
+            <p class="text-base sm:text-lg font-extrabold font-display text-brand-brown-700 dark:text-white">Bebas 5P</p>
+            <p class="text-xs text-brand-brown-400 dark:text-stone-400">Tanpa MSG & Pengawet</p>
           </div>
         </div>
       </div>
@@ -75,7 +92,7 @@ import { siteConfig } from '../data/site';
       <!-- Right Visual -->
       <div class="lg:col-span-5">
         <div class="relative mx-auto max-w-md lg:max-w-none">
-          <div class="relative bg-white dark:bg-stone-900 p-4 rounded-4xl shadow-soft border border-brand-sage-200/70 dark:border-stone-800">
+          <div class="relative bg-white dark:bg-stone-900 p-3.5 sm:p-4 rounded-4xl shadow-soft border border-brand-sage-200/70 dark:border-stone-800">
             <img
               src="/images/hero-mpasi.jpg"
               alt="Sajian MPASI Momacy dengan taburan kremesan gurih yang hangat dan bergizi untuk si kecil"
@@ -83,7 +100,7 @@ import { siteConfig } from '../data/site';
               height="480"
               loading="eager"
               decoding="async"
-              class="w-full h-80 sm:h-[420px] object-cover rounded-3xl"
+              class="w-full h-80 sm:h-[430px] object-cover rounded-3xl"
             />
 
             <!-- Floating Card Bottom -->
@@ -93,7 +110,7 @@ import { siteConfig } from '../data/site';
               </div>
               <div>
                 <p class="text-[11px] font-bold uppercase tracking-wider text-brand-sage-600 dark:text-brand-sage-300">
-                  {siteConfig.productBrand}
+                  Booster MPASI Anti-GTM
                 </p>
                 <p class="text-sm font-bold text-brand-brown-700 dark:text-white">
                   {siteConfig.tagline}
@@ -102,10 +119,10 @@ import { siteConfig } from '../data/site';
             </div>
 
             <!-- Floating Card Top -->
-            <div class="hidden sm:flex absolute -top-4 -right-3 bg-brand-sage-100/95 dark:bg-stone-800/95 backdrop-blur-md px-3.5 py-2 rounded-2xl shadow-soft border border-brand-sage-300/60 dark:border-stone-700 items-center gap-2">
-              <Sparkles class="w-4 h-4 text-brand-sage-600 dark:text-brand-sage-300" />
+            <div class="hidden sm:flex absolute -top-4 -right-3 bg-brand-sage-50/95 dark:bg-stone-800/95 backdrop-blur-md px-3.5 py-2 rounded-2xl shadow-soft border border-brand-sage-300/70 dark:border-stone-700 items-center gap-2">
+              <ShieldCheck class="w-4 h-4 text-brand-sage-600 dark:text-brand-sage-300" />
               <span class="text-xs font-bold text-brand-brown-700 dark:text-stone-200">
-                Praktis & Penuh Cinta
+                Thayyib & Higienis
               </span>
             </div>
           </div>

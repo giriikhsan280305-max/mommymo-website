@@ -3,19 +3,15 @@ import { ArrowRight, Calendar, Check, Clock, Copy, ListOrdered, RefreshCw, Share
 import Layout from '../../layouts/Layout.astro';
 import Breadcrumbs from '../../components/Breadcrumbs.astro';
 import BlogCard from '../../components/BlogCard.astro';
-import { getAllPosts, getPostBlocks, getRelatedPosts, slugify } from '../../lib/notion';
+import { getPostBlocks, getPostBySlug, getRelatedPosts, slugify } from '../../lib/notion';
 import { siteConfig } from '../../data/site';
 import type { NotionBlock } from '../../types';
 
-export async function getStaticPaths() {
-  const posts = await getAllPosts();
-  return posts.map((post) => ({
-    params: { slug: post.slug },
-    props: { post },
-  }));
-}
+export const prerender = false;
+Astro.response.headers.set('Cache-Control', 'public, s-maxage=60, stale-while-revalidate=300');
 
-const { post } = Astro.props;
+const { slug } = Astro.params;
+const post = slug ? await getPostBySlug(slug) : undefined;
 
 if (!post) {
   return Astro.redirect('/blog');
@@ -130,7 +126,15 @@ const breadcrumbSchema = {
   tags={post.tags}
   schema={[articleSchema, breadcrumbSchema]}
 >
-  <article class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-8 md:py-12">
+  <!-- Reading Progress Bar -->
+  <div aria-hidden="true" class="fixed top-0 left-0 right-0 z-[60] h-1 bg-transparent pointer-events-none">
+    <div
+      id="reading-progress-bar"
+      class="h-full w-0 bg-gradient-to-r from-brand-sage-400 via-brand-peach-400 to-brand-brown-500 transition-[width] duration-75"
+    ></div>
+  </div>
+
+  <article id="article-body-root" class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-8 md:py-12">
     <Breadcrumbs items={breadcrumbItems} />
 
     <!-- Article Header -->
@@ -324,13 +328,13 @@ const breadcrumbSchema = {
         {siteConfig.tagline}
       </h2>
       <p class="text-sm text-brand-brown-500 dark:text-stone-300 max-w-xl mx-auto mb-6">
-        Jelajahi menu {siteConfig.productBrand} sesuai usia dan tekstur si kecil agar waktu makan semakin nyaman.
+        Jelajahi 10 varian {siteConfig.productBrand} berbahan daging &amp; ikan asli untuk booster protein si kecil.
       </p>
       <a
         href="/menu"
         class="inline-flex items-center gap-2 bg-brand-brown-500 hover:bg-brand-brown-600 text-white font-semibold px-7 py-3.5 rounded-full shadow-soft transition-colors text-sm"
       >
-        <span>Jelajahi Menu MPASI</span>
+        <span>Lihat 10 Menu Momacy</span>
         <ArrowRight class="w-4 h-4" />
       </a>
     </div>
@@ -353,6 +357,20 @@ const breadcrumbSchema = {
 
 <script is:inline>
   (function () {
+    var progressBar = document.getElementById('reading-progress-bar');
+    var articleEl = document.getElementById('article-body-root');
+    if (progressBar && articleEl) {
+      function syncProgress() {
+        var rect = articleEl.getBoundingClientRect();
+        var total = Math.max(1, articleEl.offsetHeight - window.innerHeight * 0.6);
+        var scrolled = Math.min(total, Math.max(0, -rect.top));
+        progressBar.style.width = Math.round((scrolled / total) * 100) + '%';
+      }
+      window.addEventListener('scroll', syncProgress, { passive: true });
+      window.addEventListener('resize', syncProgress);
+      syncProgress();
+    }
+
     var copyBtn = document.getElementById('copy-article-link');
     var copyLabel = document.getElementById('copy-label');
     var copyIcon = document.getElementById('copy-icon');

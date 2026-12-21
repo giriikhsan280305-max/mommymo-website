@@ -1,15 +1,15 @@
 ---
-import { Bot, MessageCircle, Send, Sparkles, X } from 'lucide-astro';
+import { Bot, Send, Sparkles, X } from 'lucide-astro';
 import { products } from '../data/products';
 import { faqItems } from '../data/faqs';
 import { siteConfig } from '../data/site';
 
 const quickQuestions = [
+  'Cek sisa stok produk hari ini',
   'Varian apa saja yang tersedia?',
   'Berapa harga Kremesan Momacy?',
   'Usia berapa boleh konsumsi?',
   'Apakah bebas MSG & pengawet?',
-  'Bagaimana cara penyimpanan & pesan?',
 ];
 ---
 
@@ -17,13 +17,13 @@ const quickQuestions = [
 <button
   id="ai-chat-toggle"
   type="button"
-  aria-label="Tanya AI seputar produk Mommymo"
+  aria-label="Tanya AI seputar produk dan stok Mommymo"
   aria-expanded="false"
   aria-controls="ai-chat-panel"
   class="fixed bottom-20 right-5 z-40 inline-flex items-center gap-2 bg-brand-brown-500 hover:bg-brand-brown-600 text-white font-semibold px-4 py-3 rounded-full shadow-warm transition-all hover:-translate-y-0.5 focus:outline-none focus:ring-2 focus:ring-brand-peach-300"
 >
   <Sparkles class="w-4 h-4 text-brand-peach-200" />
-  <span class="text-sm">Tanya AI Produk</span>
+  <span class="text-sm">Tanya AI &amp; Cek Stok</span>
 </button>
 
 <!-- AI Chat Panel -->
@@ -31,7 +31,7 @@ const quickQuestions = [
   id="ai-chat-panel"
   role="dialog"
   aria-label="Asisten AI Produk Mommymo"
-  class="hidden fixed bottom-20 right-5 z-50 w-[calc(100vw-2.5rem)] sm:w-[390px] max-h-[78vh] bg-white dark:bg-stone-900 rounded-3xl border border-brand-sage-200 dark:border-stone-700 shadow-2xl flex flex-col overflow-hidden"
+  class="hidden fixed bottom-20 right-5 z-50 w-[calc(100vw-2.5rem)] sm:w-[395px] max-h-[78vh] bg-white dark:bg-stone-900 rounded-3xl border border-brand-sage-200 dark:border-stone-700 shadow-2xl flex flex-col overflow-hidden"
 >
   <!-- Header -->
   <div class="px-5 py-4 bg-gradient-to-r from-brand-sage-100 via-brand-cream-100 to-brand-peach-100 dark:from-stone-800 dark:to-stone-900 border-b border-brand-sage-200/70 dark:border-stone-700 flex items-center justify-between gap-3">
@@ -44,7 +44,7 @@ const quickQuestions = [
           Asisten AI {siteConfig.brandName}
         </h2>
         <p class="text-[11px] font-medium text-brand-sage-600 dark:text-brand-sage-300">
-          Tanya harga, varian, komposisi &amp; cara pesan
+          Cek stok real-time, harga, varian &amp; komposisi
         </p>
       </div>
     </div>
@@ -69,7 +69,7 @@ const quickQuestions = [
         <Bot class="w-4 h-4" />
       </div>
       <div class="bg-white dark:bg-stone-900 border border-brand-sage-100 dark:border-stone-800 rounded-2xl rounded-tl-sm p-3.5 text-xs sm:text-[13px] text-brand-brown-600 dark:text-stone-200 leading-relaxed shadow-sm">
-        Halo Bunda &amp; Ayah! Saya Asisten AI <strong>{siteConfig.brandName}</strong>. Silakan tanya apa saja tentang 10 varian <strong>Kremesan Momacy</strong>, harga, komposisi bahan, usia anjuran, penyimpanan, atau cara pemesanan.
+        Halo Bunda &amp; Ayah! Saya Asisten AI <strong>{siteConfig.brandName}</strong>. Silakan tanya <strong>sisa stok produk hari ini</strong>, harga 10 varian <strong>Kremesan Momacy</strong>, komposisi bahan, usia anjuran, atau cara pemesanan.
       </div>
     </div>
 
@@ -96,7 +96,7 @@ const quickQuestions = [
       id="ai-chat-input"
       type="text"
       autocomplete="off"
-      placeholder="Tulis pertanyaan tentang produk..."
+      placeholder="Contoh: stok otak sapi sisa berapa?"
       aria-label="Pertanyaan untuk AI produk Mommymo"
       class="flex-1 px-4 py-2.5 rounded-full bg-brand-cream-50 dark:bg-stone-950 border border-brand-sage-200 dark:border-stone-700 text-xs sm:text-sm text-brand-brown-700 dark:text-stone-100 placeholder:text-brand-brown-300 focus:outline-none focus:ring-2 focus:ring-brand-sage-300"
     />
@@ -121,10 +121,39 @@ const quickQuestions = [
 
     if (!toggleBtn || !panel || !form || !input || !messagesEl) return;
 
+    var liveStockCache = null;
+    var stockLoadingPromise = null;
+
+    function loadLiveStock(forceRefresh) {
+      if (liveStockCache && !forceRefresh) {
+        return Promise.resolve(liveStockCache);
+      }
+      if (stockLoadingPromise && !forceRefresh) {
+        return stockLoadingPromise;
+      }
+      stockLoadingPromise = fetch('/api/stock.json?t=' + Date.now())
+        .then(function (r) {
+          return r.ok ? r.json() : null;
+        })
+        .then(function (data) {
+          if (data && data.items) {
+            liveStockCache = data;
+          }
+          stockLoadingPromise = null;
+          return liveStockCache;
+        })
+        .catch(function () {
+          stockLoadingPromise = null;
+          return liveStockCache;
+        });
+      return stockLoadingPromise;
+    }
+
     function setOpen(open) {
       panel.classList.toggle('hidden', !open);
       toggleBtn.setAttribute('aria-expanded', open ? 'true' : 'false');
       if (open) {
+        loadLiveStock(true);
         setTimeout(function () {
           input.focus();
         }, 50);
@@ -178,26 +207,83 @@ const quickQuestions = [
       messagesEl.scrollTop = messagesEl.scrollHeight;
     }
 
-    function formatProductAnswer(p) {
+    function formatStockLineForProduct(p, stockPayload) {
+      if (!stockPayload || stockPayload.source !== 'notion' || !stockPayload.items[p.id]) {
+        return '<p><strong>Stok:</strong> Konfirmasi stok terbaru langsung dengan admin WhatsApp saat memesan.</p>';
+      }
+      var entry = stockPayload.items[p.id];
+      var badges = (entry.sizes || [])
+        .map(function (sz) {
+          if (sz.stock === null || typeof sz.stock !== 'number') {
+            return escapeHtml(sz.size) + ': Konfirmasi admin';
+          }
+          if (sz.stock <= 0) {
+            return '<strong>' + escapeHtml(sz.size) + ':</strong> <span class="text-red-600 dark:text-red-400 font-bold">Habis (0 pcs)</span>';
+          }
+          if (sz.stock <= 5) {
+            return '<strong>' + escapeHtml(sz.size) + ':</strong> <span class="text-brand-peach-500 font-bold">Sisa ' + sz.stock + ' pcs (Menipis!)</span>';
+          }
+          return '<strong>' + escapeHtml(sz.size) + ':</strong> <span class="text-brand-sage-600 dark:text-brand-sage-300 font-bold">Ready ' + sz.stock + ' pcs</span>';
+        })
+        .join(' &nbsp;|&nbsp; ');
+      var noteHtml = entry.note ? ' <em>(' + escapeHtml(entry.note) + ')</em>' : '';
+      return '<p><strong>Sisa Stok Live:</strong><br/>' + badges + noteHtml + '</p>';
+    }
+
+    function formatAllStockOverview(stockPayload) {
+      var waAskStock = encodeURIComponent('Halo Mommymo, boleh info sisa stok varian Kremesan Momacy yang ready hari ini?');
+      if (!stockPayload || stockPayload.source !== 'notion') {
+        return (
+          '<p>Tabel <strong>Stok Produk Momacy</strong> di Notion sedang disiapkan/belum terhubung.</p>' +
+          '<p>Untuk mengecek ketersediaan stok harian dari ke-10 varian kami saat ini, Bunda bisa langsung klik tombol WhatsApp di bawah:</p>' +
+          '<a href="https://wa.me/' + whatsappNumber + '?text=' + waAskStock + '" target="_blank" rel="noopener noreferrer" class="inline-block px-3.5 py-1.5 rounded-full bg-brand-brown-500 text-white text-[11px] font-bold">Cek Stok via WhatsApp</a>'
+        );
+      }
+
+      var rows = productsData
+        .map(function (p) {
+          var entry = stockPayload.items[p.id];
+          if (!entry) return '';
+          var sizeParts = (entry.sizes || [])
+            .map(function (sz) {
+              if (sz.stock === null) return escapeHtml(sz.size) + ': -';
+              if (sz.stock <= 0) return escapeHtml(sz.size) + ': <span class="text-red-600 dark:text-red-400 font-bold">Habis</span>';
+              return escapeHtml(sz.size) + ': <span class="text-brand-sage-600 dark:text-brand-sage-300 font-bold">' + sz.stock + ' pcs</span>';
+            })
+            .join(' · ');
+          return '<li class="py-1 border-b border-brand-sage-100/70 dark:border-stone-800 last:border-0"><strong>' + escapeHtml(p.name) + '</strong><br/><span class="text-[11px]">' + sizeParts + '</span></li>';
+        })
+        .join('');
+
+      return (
+        '<p>Berikut <strong>Sisa Stok Real-Time</strong> dari Notion Mommymo:</p>' +
+        '<ul class="space-y-1 text-xs">' + rows + '</ul>' +
+        '<div class="pt-1 flex flex-wrap gap-2">' +
+        '<a href="/menu" class="inline-block px-3 py-1.5 rounded-full bg-brand-sage-100 dark:bg-stone-800 text-brand-brown-700 dark:text-brand-sage-200 text-[11px] font-bold">Pilih di Menu</a>' +
+        '<a href="https://wa.me/' + whatsappNumber + '?text=' + waAskStock + '" target="_blank" rel="noopener noreferrer" class="inline-block px-3 py-1.5 rounded-full bg-brand-brown-500 text-white text-[11px] font-bold">Pesan via WhatsApp</a>' +
+        '</div>'
+      );
+    }
+
+    function formatProductAnswer(p, stockPayload) {
       var waMsg = encodeURIComponent('Halo Mommymo, saya ingin memesan ' + p.name + '.');
       return (
         '<p><strong>' + escapeHtml(p.name) + '</strong></p>' +
+        formatStockLineForProduct(p, stockPayload) +
         '<p><strong>Harga:</strong> ' + escapeHtml(p.priceFormatted) + '</p>' +
-        '<p><strong>Deskripsi:</strong> ' + escapeHtml(p.shortDesc) + '</p>' +
         '<p><strong>Komposisi:</strong> ' + escapeHtml(p.ingredients.join(', ')) + '</p>' +
         '<p><strong>Tekstur &amp; Usia:</strong> ' + escapeHtml(p.texture) + ' ' + escapeHtml(p.ageRecommendation) + '</p>' +
-        '<p><strong>Penyimpanan:</strong> ' + escapeHtml(p.storageInfo) + '</p>' +
         '<div class="pt-1 flex flex-wrap gap-2">' +
-        '<a href="/menu?produk=' + encodeURIComponent(p.slug) + '" class="inline-block px-3 py-1.5 rounded-full bg-brand-sage-100 dark:bg-stone-800 text-brand-brown-700 dark:text-brand-sage-200 text-[11px] font-bold">Lihat Detail</a>' +
+        '<a href="/menu?produk=' + encodeURIComponent(p.slug) + '" class="inline-block px-3 py-1.5 rounded-full bg-brand-sage-100 dark:bg-stone-800 text-brand-brown-700 dark:text-brand-sage-200 text-[11px] font-bold">Pilih Ukuran</a>' +
         '<a href="https://wa.me/' + whatsappNumber + '?text=' + waMsg + '" target="_blank" rel="noopener noreferrer" class="inline-block px-3 py-1.5 rounded-full bg-brand-brown-500 text-white text-[11px] font-bold">Pesan via WhatsApp</a>' +
         '</div>'
       );
     }
 
-    function generateReply(queryRaw) {
+    function generateReply(queryRaw, stockPayload) {
       var q = queryRaw.toLowerCase().trim();
 
-      // 1. Check specific product match by keywords
+      // 1. Check specific product match by keywords first (works for "stok otak sapi sisa berapa?" too!)
       var productMatchers = [
         { keys: ['otak', 'otak sapi'], id: 'momacy-01' },
         { keys: ['hati', 'hati ayam'], id: 'momacy-02' },
@@ -220,17 +306,30 @@ const quickQuestions = [
           var found = productsData.find(function (p) {
             return p.id === m.id;
           });
-          if (found) return formatProductAnswer(found);
+          if (found) return formatProductAnswer(found, stockPayload);
         }
       }
 
-      // 2. Varian / daftar produk
+      // 2. General Stock / Sisa / Ready / Habis query
+      if (
+        q.indexOf('stok') !== -1 ||
+        q.indexOf('stock') !== -1 ||
+        q.indexOf('sisa') !== -1 ||
+        q.indexOf('ready') !== -1 ||
+        q.indexOf('habis') !== -1 ||
+        q.indexOf('masih ada') !== -1
+      ) {
+        return formatAllStockOverview(stockPayload);
+      }
+
+      // 3. Varian / daftar produk
       if (
         q.indexOf('varian') !== -1 ||
         q.indexOf('menu') !== -1 ||
         q.indexOf('produk') !== -1 ||
         q.indexOf('apa saja') !== -1 ||
-        q.indexOf('daftar') !== -1
+        q.indexOf('daftar') !== -1 ||
+        q.indexOf('tersedia') !== -1
       ) {
         if (q.indexOf('harga') === -1 && q.indexOf('simpan') === -1 && q.indexOf('pesan') === -1) {
           var listHtml = productsData
@@ -241,12 +340,12 @@ const quickQuestions = [
           return (
             '<p>Saat ini tersedia <strong>10 varian Kremesan Momacy</strong>:</p>' +
             '<ul class="space-y-1 text-xs">' + listHtml + '</ul>' +
-            '<p><a href="/menu" class="underline font-bold text-brand-sage-600 dark:text-brand-sage-300">Buka halaman Menu Produk</a> atau ketik nama varian (misal: <em>"otak sapi"</em> atau <em>"ikan gabus"</em>) untuk info lengkap.</p>'
+            '<p><a href="/menu" class="underline font-bold text-brand-sage-600 dark:text-brand-sage-300">Buka halaman Menu Produk</a> atau ketik <em>"cek stok"</em> untuk melihat sisa stok terbaru.</p>'
           );
         }
       }
 
-      // 3. Harga
+      // 4. Harga
       if (q.indexOf('harga') !== -1 || q.indexOf('berapa') !== -1 || q.indexOf('mahal') !== -1 || q.indexOf('murah') !== -1 || q.indexOf('rp') !== -1) {
         return (
           '<p>Berikut daftar harga <strong>Kremesan Momacy</strong>:</p>' +
@@ -258,11 +357,11 @@ const quickQuestions = [
           '<li>• <strong>Abon Ayam Kampung:</strong> 50g Rp 36.800 | 100g Rp 43.700</li>' +
           '<li>• <strong>Abon Ikan Lele:</strong> 50g Rp 36.800 | 100g Rp 69.000</li>' +
           '</ul>' +
-          '<p>Ingin lihat detail salah satunya? Ketik saja nama variannya ya Bunda!</p>'
+          '<p>Ingin cek sisa stok atau komposisi salah satunya? Ketik saja nama variannya ya Bunda!</p>'
         );
       }
 
-      // 4. MSG / Pengawet / 5P / Komposisi / Alergi
+      // 5. MSG / Pengawet / 5P / Komposisi / Alergi
       if (
         q.indexOf('msg') !== -1 ||
         q.indexOf('pengawet') !== -1 ||
@@ -281,7 +380,7 @@ const quickQuestions = [
         );
       }
 
-      // 5. Usia / Tekstur / GTM
+      // 6. Usia / Tekstur / GTM
       if (
         q.indexOf('usia') !== -1 ||
         q.indexOf('umur') !== -1 ||
@@ -295,7 +394,7 @@ const quickQuestions = [
         );
       }
 
-      // 6. Penyimpanan & Pemesanan
+      // 7. Penyimpanan & Pemesanan
       if (
         q.indexOf('simpan') !== -1 ||
         q.indexOf('tahan') !== -1 ||
@@ -314,7 +413,7 @@ const quickQuestions = [
         );
       }
 
-      // 7. Match FAQ questions
+      // 8. Match FAQ questions
       for (var j = 0; j < faqsData.length; j++) {
         var f = faqsData[j];
         if (q.indexOf(f.topic.toLowerCase()) !== -1) {
@@ -322,10 +421,10 @@ const quickQuestions = [
         }
       }
 
-      // 8. Default fallback
+      // 9. Default fallback
       var waAsk = encodeURIComponent('Halo Mommymo, saya ingin bertanya: ' + queryRaw);
       return (
-        '<p>Terima kasih pertanyaannya! Saat ini saya bisa menjawab seputar <strong>10 varian Kremesan Momacy, harga, komposisi bahan, usia anjuran, cara penyimpanan, dan pemesanan</strong>.</p>' +
+        '<p>Terima kasih pertanyaannya! Saat ini saya bisa menjawab seputar <strong>sisa stok real-time, 10 varian Kremesan Momacy, harga, komposisi bahan, usia anjuran, cara penyimpanan, dan pemesanan</strong>.</p>' +
         '<p>Untuk pertanyaan lebih spesifik, Bunda dapat langsung bertanya ke tim kami melalui WhatsApp:</p>' +
         '<a href="https://wa.me/' + whatsappNumber + '?text=' + waAsk + '" target="_blank" rel="noopener noreferrer" class="inline-block px-3.5 py-1.5 rounded-full bg-brand-sage-500 text-white text-[11px] font-bold">Tanya Admin via WhatsApp</a>'
       );
@@ -335,9 +434,16 @@ const quickQuestions = [
       var clean = (questionText || '').trim();
       if (!clean) return;
       appendUserMsg(clean);
-      setTimeout(function () {
-        appendBotMsg(generateReply(clean));
-      }, 220);
+
+      var asksStock =
+        clean.toLowerCase().indexOf('stok') !== -1 ||
+        clean.toLowerCase().indexOf('sisa') !== -1 ||
+        clean.toLowerCase().indexOf('ready') !== -1 ||
+        clean.toLowerCase().indexOf('habis') !== -1;
+
+      loadLiveStock(asksStock).then(function (stockData) {
+        appendBotMsg(generateReply(clean, stockData));
+      });
     }
 
     form.addEventListener('submit', function (e) {

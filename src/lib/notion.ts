@@ -105,11 +105,18 @@ export async function getAllPosts(): Promise<BlogPost[]> {
       return demoArticles;
     }
 
+    const joinText = (arr: any[]) =>
+      (arr || [])
+        .map((t: any) => t?.plain_text || '')
+        .join('')
+        .replace(/\s+/g, ' ')
+        .trim();
+
     const posts: BlogPost[] = response.results.map((page: any) => {
       const props = page.properties || {};
 
-      const rawTitle = props.Title?.title?.[0]?.plain_text || 'Tanpa Judul';
-      const rawSlug = props.Slug?.rich_text?.[0]?.plain_text || slugify(rawTitle);
+      const rawTitle = joinText(props.Title?.title) || 'Tanpa Judul';
+      const rawSlug = slugify(joinText(props.Slug?.rich_text) || rawTitle);
       const status =
         props.Status?.select?.name || props.Status?.status?.name || 'Published';
       const date =
@@ -123,10 +130,10 @@ export async function getAllPosts(): Promise<BlogPost[]> {
       const explicitCat = props.Category?.select?.name || props.Kategori?.select?.name;
       const category = resolveCategory(tags, explicitCat);
       const excerpt =
-        props.Excerpt?.rich_text?.[0]?.plain_text ||
+        joinText(props.Excerpt?.rich_text) ||
         'Artikel informatif seputar nutrisi, resep, dan tumbuh kembang bayi persembahan Mommymo.';
       const author =
-        props.Author?.rich_text?.[0]?.plain_text || 'Tim Edukasi Mommymo';
+        joinText(props.Author?.rich_text) || 'Tim Edukasi Mommymo';
 
       let coverImage =
         'https://images.unsplash.com/photo-1594824813583-9b168673f8e6?q=80&w=1200&auto=format&fit=crop';
