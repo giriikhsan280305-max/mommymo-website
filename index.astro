@@ -1,0 +1,525 @@
+---
+import {
+  ArrowRight,
+  Beef,
+  BookOpen,
+  CheckCircle2,
+  Drumstick,
+  ExternalLink,
+  Fish,
+  Heart,
+  MessageCircle,
+  PackageCheck,
+  ShieldCheck,
+  Sparkles,
+  Utensils,
+} from 'lucide-astro';
+import Layout from '../layouts/Layout.astro';
+import Hero from '../components/Hero.astro';
+import BlogCard from '../components/BlogCard.astro';
+import WhyMommymoSlider from '../components/WhyMommymoSlider.astro';
+import { products, productCategories } from '../data/products';
+import { getAllPosts } from '../lib/notion';
+import { buildWhatsAppUrl, siteConfig } from '../data/site';
+
+export const prerender = false;
+Astro.response.headers.set('Cache-Control', 'public, max-age=0, s-maxage=15, stale-while-revalidate=30');
+
+const allPosts = await getAllPosts();
+const latestPosts = allPosts.slice(0, 3);
+const featuredProducts = products.filter((p) => p.featured).slice(0, 3);
+
+const categoryMeta: Record<
+  string,
+  { desc: string; icon: 'beef' | 'drumstick' | 'fish' | 'sparkles'; examples: string }
+> = {
+  'Kremesan Sapi & Otak': {
+    desc: 'Otak sapi & daging sapi grassfed pilihan untuk booster lemak baik dan protein hewani.',
+    icon: 'beef',
+    examples: 'Otak Sapi · Daging Sapi',
+  },
+  'Kremesan Ayam': {
+    desc: 'Hati ayam probiotik kaya zat besi & ayam kampung asli tanpa penguat rasa sintetis.',
+    icon: 'drumstick',
+    examples: 'Hati Ayam · Ayam Kampung',
+  },
+  'Kremesan Ikan': {
+    desc: 'Olahan ikan segar pilihan dengan tekstur kriuk lembut yang disukai si kecil.',
+    icon: 'fish',
+    examples: 'Gabus · Kembung · Lele · Tengiri',
+  },
+  'Kremesan Abon': {
+    desc: 'Tekstur abon lembut & halus dengan minyak kelapa dan rempah alami untuk taburan praktis.',
+    icon: 'sparkles',
+    examples: 'Abon Ayam Kampung · Abon Lele',
+  },
+};
+
+const servingSteps = [
+  {
+    step: '01',
+    title: 'Siapkan Makanan Utama Hangat',
+    desc: 'Siapkan bubur tim, nasi lembek, sup hangat, atau menu MPASI harian si kecil di mangkuk makan.',
+  },
+  {
+    step: '02',
+    title: 'Taburkan Kremesan atau Abon Momacy',
+    desc: 'Taburkan 1–2 sendok makan Momacy di atas makanan untuk menambah aroma gurih alami & double protein hewani.',
+  },
+  {
+    step: '03',
+    title: 'Rapatkan Kembali Kemasan',
+    desc: 'Tutup kembali pouch dengan rapat dan simpan di tempat sejuk serta kering agar kerenyahannya terjaga.',
+  },
+];
+
+const orderSteps = [
+  {
+    num: '1',
+    title: 'Pilih Varian & Kemasan',
+    desc: 'Buka katalog menu, pilih dari 10 varian protein serta ukuran kemasan (50g/100g atau 80g/125g).',
+  },
+  {
+    num: '2',
+    title: 'Klik Pesan via WhatsApp',
+    desc: 'Rincian produk dan ukuran pilihan Anda otomatis terformat rapi ke chat admin Mommymo.',
+  },
+  {
+    num: '3',
+    title: 'Konfirmasi & Pembayaran',
+    desc: 'Admin mengonfirmasi stok serta ongkos kirim ke kota Anda, pembayaran mudah via Transfer / QRIS.',
+  },
+  {
+    num: '4',
+    title: 'Kemas Aman & Kirim',
+    desc: 'Pesanan dikemas rapat dan higienis untuk dikirim cepat ke alamat rumah Bunda di seluruh Indonesia.',
+  },
+];
+
+const waConsultUrl = buildWhatsAppUrl(
+  'Halo Mommymo, saya ingin berkonsultasi mengenai pilihan menu Momacy MPASI untuk si kecil.'
+);
+---
+
+<Layout
+  title={`${siteConfig.brandName} | ${siteConfig.productBrand} — ${siteConfig.tagline}`}
+  description={siteConfig.heroDescription}
+  canonical="/"
+>
+  <Hero />
+
+  <!-- 1. Why Choose Momacy (9 Keunggulan Slider) -->
+  <section class="py-14 md:py-20 bg-white dark:bg-stone-900 border-y border-brand-sage-100 dark:border-stone-800">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 reveal">
+      <WhyMommymoSlider />
+    </div>
+  </section>
+
+  <!-- 2. Kategori Produk MPASI -->
+  <section class="py-16 md:py-24 bg-brand-cream-100 dark:bg-stone-950">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-12 reveal">
+        <div>
+          <span class="text-xs font-bold uppercase tracking-widest text-brand-peach-500 dark:text-brand-peach-300">
+            10 Varian Protein Hewani
+          </span>
+          <h2 class="text-2xl sm:text-3xl md:text-4xl font-extrabold font-display text-brand-brown-700 dark:text-white mt-2">
+            Kategori Produk {siteConfig.productBrand}
+          </h2>
+        </div>
+        <a
+          href="/menu"
+          class="inline-flex items-center gap-2 text-sm font-bold text-brand-brown-600 dark:text-brand-sage-200 hover:text-brand-sage-600 transition-colors"
+        >
+          <span>Lihat Semua 10 Varian</span>
+          <ArrowRight class="w-4 h-4" />
+        </a>
+      </div>
+
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
+        {productCategories.map((cat) => {
+          const meta = categoryMeta[cat];
+          const count = products.filter((p) => p.category === cat).length;
+          return (
+            <a
+              href={`/menu?kategori=${encodeURIComponent(cat)}`}
+              class="reveal group bg-white dark:bg-stone-900 p-6 rounded-3xl border border-brand-sage-200/70 dark:border-stone-800 shadow-soft hover:shadow-warm hover:-translate-y-1 transition-all flex flex-col justify-between"
+            >
+              <div>
+                <div class="flex items-center justify-between mb-4">
+                  <div class="w-12 h-12 rounded-2xl bg-brand-peach-50 dark:bg-stone-800 border border-brand-peach-200/70 dark:border-stone-700 text-brand-peach-500 dark:text-brand-peach-300 flex items-center justify-center group-hover:scale-105 transition-transform">
+                    {meta?.icon === 'beef' && <Beef class="w-5 h-5" />}
+                    {meta?.icon === 'drumstick' && <Drumstick class="w-5 h-5" />}
+                    {meta?.icon === 'fish' && <Fish class="w-5 h-5" />}
+                    {meta?.icon === 'sparkles' && <Sparkles class="w-5 h-5" />}
+                    {!meta && <Utensils class="w-5 h-5" />}
+                  </div>
+                  <span class="text-[11px] font-extrabold px-3 py-1 rounded-full bg-brand-sage-50 dark:bg-stone-800 text-brand-sage-600 dark:text-brand-sage-300 border border-brand-sage-200/70 dark:border-stone-700">
+                    {count} Varian
+                  </span>
+                </div>
+                <h3 class="text-lg font-bold font-display text-brand-brown-700 dark:text-white mb-2">
+                  {cat}
+                </h3>
+                <p class="text-xs sm:text-sm text-brand-brown-500 dark:text-stone-400 leading-relaxed mb-3">
+                  {meta?.desc}
+                </p>
+                {meta?.examples && (
+                  <p class="text-[11px] font-semibold text-brand-brown-400 dark:text-stone-500">
+                    {meta.examples}
+                  </p>
+                )}
+              </div>
+              <div class="mt-5 pt-3 border-t border-brand-sage-100/80 dark:border-stone-800 inline-flex items-center gap-1.5 text-xs font-bold text-brand-sage-600 dark:text-brand-sage-300">
+                <span>Pilih Varian</span>
+                <ArrowRight class="w-3.5 h-3.5 group-hover:translate-x-1 transition-transform" />
+              </div>
+            </a>
+          );
+        })}
+      </div>
+    </div>
+  </section>
+
+  <!-- 3. Produk Unggulan -->
+  <section class="py-16 md:py-24 bg-white dark:bg-stone-900 border-y border-brand-sage-100 dark:border-stone-800">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="text-center max-w-2xl mx-auto mb-14 reveal">
+        <span class="text-xs font-bold uppercase tracking-widest text-brand-sage-600 dark:text-brand-sage-300 bg-brand-sage-100 dark:bg-stone-800 px-3.5 py-1.5 rounded-full">
+          Best Seller Momacy
+        </span>
+        <h2 class="text-2xl sm:text-3xl md:text-4xl font-extrabold font-display text-brand-brown-700 dark:text-white mt-4">
+          Menu Unggulan {siteConfig.productBrand}
+        </h2>
+        <p class="text-sm sm:text-base text-brand-brown-500 dark:text-stone-300 mt-2 leading-relaxed">
+          Dibuat dari bahan protein hewani asli dengan kuning telur bebek umbaran (double prohe), gluten free, tanpa MSG, dan tanpa pengawet.
+        </p>
+      </div>
+
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-8">
+        {featuredProducts.map((item) => {
+          const sizeOptions = item.nutritionInfo.filter((n) => n.label.toLowerCase() !== 'berat bersih');
+          return (
+            <article class="reveal group bg-brand-cream-50 dark:bg-stone-950 rounded-3xl overflow-hidden border border-brand-sage-200/70 dark:border-stone-800 shadow-soft hover:shadow-warm transition-all flex flex-col justify-between">
+              <div class="relative h-60 overflow-hidden bg-white dark:bg-stone-900">
+                <img
+                  src={item.image}
+                  alt={item.imageAlt}
+                  loading="lazy"
+                  decoding="async"
+                  referrerpolicy="no-referrer"
+                  class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
+                />
+                {item.badge && (
+                  <span class="absolute top-3 left-3 bg-white/95 dark:bg-stone-900/90 text-brand-brown-700 dark:text-brand-peach-200 text-xs font-extrabold px-3 py-1 rounded-full shadow-sm border border-brand-sage-100 dark:border-stone-700">
+                    Kemasan {item.badge}
+                  </span>
+                )}
+                <span class="absolute bottom-3 right-3 bg-brand-sage-500/95 text-white text-[11px] font-bold px-3 py-1 rounded-full shadow-sm">
+                  8+ Bulan
+                </span>
+              </div>
+
+              <div class="p-6 flex flex-col flex-grow justify-between space-y-4">
+                <div>
+                  <div class="flex items-center justify-between gap-2 mb-1.5">
+                    <p class="text-xs font-bold text-brand-sage-600 dark:text-brand-sage-300">
+                      {item.category}
+                    </p>
+                    <span class="text-[11px] font-semibold text-brand-brown-400 dark:text-stone-400">
+                      Gluten Free · Bebas 5P
+                    </span>
+                  </div>
+                  <h3 class="text-xl font-extrabold font-display text-brand-brown-700 dark:text-white mb-2">
+                    {item.name}
+                  </h3>
+                  <p class="text-sm text-brand-brown-500 dark:text-stone-300 leading-relaxed">
+                    {item.shortDesc}
+                  </p>
+                </div>
+
+                <div class="pt-4 border-t border-brand-sage-100 dark:border-stone-800 space-y-3.5">
+                  <div>
+                    <span class="block text-[11px] font-bold uppercase tracking-wider text-brand-brown-400 dark:text-stone-400 mb-1.5">
+                      Pilihan Kemasan & Harga
+                    </span>
+                    {sizeOptions.length > 0 ? (
+                      <div class="grid grid-cols-2 gap-2">
+                        {sizeOptions.map((opt) => (
+                          <div class="px-3 py-2 rounded-xl bg-white dark:bg-stone-900 border border-brand-sage-200/70 dark:border-stone-800 flex items-center justify-between">
+                            <span class="text-xs font-bold text-brand-brown-500 dark:text-stone-300">{opt.label}</span>
+                            <span class="text-xs sm:text-sm font-extrabold tabular-nums text-brand-brown-700 dark:text-brand-peach-200">{opt.value}</span>
+                          </div>
+                        ))}
+                      </div>
+                    ) : (
+                      <p class="text-sm font-bold tabular-nums text-brand-brown-700 dark:text-brand-peach-200">
+                        {item.priceFormatted}
+                      </p>
+                    )}
+                  </div>
+
+                  <div class="grid grid-cols-2 gap-2.5">
+                    <a
+                      href={`/menu?produk=${encodeURIComponent(item.slug)}`}
+                      class="inline-flex items-center justify-center px-3 py-2.5 rounded-full text-xs font-bold border border-brand-sage-300 dark:border-stone-700 text-brand-brown-700 dark:text-stone-200 hover:bg-brand-sage-50 dark:hover:bg-stone-800 transition-colors"
+                    >
+                      Pilih Ukuran
+                    </a>
+                    <a
+                      href={buildWhatsAppUrl(`Halo Mommymo, saya ingin memesan *${item.name}*.`)}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      class="inline-flex items-center justify-center gap-1.5 px-3 py-2.5 rounded-full text-xs font-bold bg-brand-brown-500 hover:bg-brand-brown-600 text-white transition-colors"
+                    >
+                      <span>Pesan Cepat</span>
+                    </a>
+                  </div>
+                </div>
+              </div>
+            </article>
+          );
+        })}
+      </div>
+
+      <div class="text-center mt-10">
+        <a
+          href="/menu"
+          class="inline-flex items-center gap-2 bg-brand-sage-50 dark:bg-stone-800 hover:bg-brand-sage-100 border border-brand-sage-300/80 dark:border-stone-700 text-brand-brown-700 dark:text-white font-bold px-7 py-3.5 rounded-full text-sm transition-colors shadow-sm"
+        >
+          <span>Lihat Seluruh 10 Menu Momacy</span>
+          <ArrowRight class="w-4 h-4" />
+        </a>
+      </div>
+    </div>
+  </section>
+
+  <!-- 4. Cara Penyajian Praktis (3 Langkah) -->
+  <section class="py-16 md:py-24 bg-brand-cream-100 dark:bg-stone-950">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="text-center max-w-2xl mx-auto mb-12 reveal">
+        <span class="text-xs font-bold uppercase tracking-widest text-brand-peach-500 dark:text-brand-peach-300">
+          Praktis untuk Ibu Sibuk
+        </span>
+        <h2 class="text-2xl sm:text-3xl md:text-4xl font-extrabold font-display text-brand-brown-700 dark:text-white mt-2">
+          Cara Penyajian Mudah dalam 3 Langkah
+        </h2>
+        <p class="text-sm sm:text-base text-brand-brown-500 dark:text-stone-300 mt-2">
+          Solusi cerdas menambah asupan protein hewani dan membangkitkan selera makan si kecil tanpa repot memasak lama.
+        </p>
+      </div>
+
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+        {servingSteps.map((s) => (
+          <div class="reveal relative bg-white dark:bg-stone-900 p-7 rounded-3xl border border-brand-sage-200/70 dark:border-stone-800 shadow-soft">
+            <span class="inline-flex items-center justify-center w-10 h-10 rounded-2xl bg-brand-sage-100 dark:bg-stone-800 text-brand-sage-600 dark:text-brand-sage-300 font-extrabold font-display text-sm mb-4">
+              {s.step}
+            </span>
+            <h3 class="text-lg font-bold font-display text-brand-brown-700 dark:text-white mb-2">
+              {s.title}
+            </h3>
+            <p class="text-sm text-brand-brown-500 dark:text-stone-300 leading-relaxed">
+              {s.desc}
+            </p>
+          </div>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <!-- 5. Mengapa Nutrisi MPASI Penting? -->
+  <section class="py-16 md:py-24 bg-white dark:bg-stone-900 border-y border-brand-sage-100 dark:border-stone-800">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-12 items-center">
+        <div class="lg:col-span-5 reveal">
+          <div class="bg-brand-cream-50 dark:bg-stone-950 p-4 rounded-4xl shadow-soft border border-brand-peach-200/70 dark:border-stone-800">
+            <img
+              src="/images/tentang-kami.jpg"
+              alt="Ibu mendampingi anak menikmati MPASI bergizi bersama Mommymo"
+              loading="lazy"
+              decoding="async"
+              class="w-full h-80 sm:h-96 object-cover rounded-3xl"
+            />
+          </div>
+        </div>
+
+        <div class="lg:col-span-7 space-y-6 reveal">
+          <span class="inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-widest text-brand-peach-500 dark:text-brand-peach-300">
+            <ShieldCheck class="w-4 h-4" />
+            <span>Edukasi Gizi Bayi</span>
+          </span>
+          <h2 class="text-2xl sm:text-3xl md:text-4xl font-extrabold font-display text-brand-brown-700 dark:text-white">
+            Mengapa Asupan Double Protein Hewani Sangat Penting?
+          </h2>
+          <p class="text-base text-brand-brown-500 dark:text-stone-300 leading-relaxed">
+            Memasuki masa MPASI, kebutuhan protein, zat besi, dan lemak baik meningkat pesat. Kombinasi daging/ikan asli dengan kuning telur bebek umbaran pada Kremesan Momacy membantu memperkaya kepadatan gizi di setiap suapan si kecil, sekaligus menghadirkan tekstur gurih alami untuk membantu mengatasi fase GTM.
+          </p>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div class="bg-brand-cream-50 dark:bg-stone-950 p-4 rounded-2xl border border-brand-sage-200/60 dark:border-stone-800">
+              <p class="font-bold text-sm text-brand-brown-700 dark:text-white flex items-center gap-2">
+                <CheckCircle2 class="w-4 h-4 text-brand-sage-500 flex-shrink-0" />
+                <span>Asam Amino Esensial Lengkap</span>
+              </p>
+              <p class="text-xs text-brand-brown-500 dark:text-stone-400 mt-1.5 leading-relaxed">
+                Dari otak sapi grassfed, hati ayam probiotik, ayam kampung, hingga aneka ikan segar untuk mendukung tumbuh kembang optimal.
+              </p>
+            </div>
+            <div class="bg-brand-cream-50 dark:bg-stone-950 p-4 rounded-2xl border border-brand-sage-200/60 dark:border-stone-800">
+              <p class="font-bold text-sm text-brand-brown-700 dark:text-white flex items-center gap-2">
+                <CheckCircle2 class="w-4 h-4 text-brand-sage-500 flex-shrink-0" />
+                <span>Ramah Pencernaan Si Kecil</span>
+              </p>
+              <p class="text-xs text-brand-brown-500 dark:text-stone-400 mt-1.5 leading-relaxed">
+                Menggunakan tepung beras gluten free, tanpa santan, tanpa gula rafinasi, dan diolah dengan alat masak Stainless Steel SUS 304.
+              </p>
+            </div>
+          </div>
+
+          <div class="pt-2 flex flex-wrap gap-3">
+            <a
+              href="/blog"
+              class="inline-flex items-center gap-2 bg-brand-brown-500 hover:bg-brand-brown-600 text-white font-semibold px-6 py-3 rounded-full text-sm transition-colors"
+            >
+              <BookOpen class="w-4 h-4" />
+              <span>Baca Panduan Nutrisi di Blog</span>
+            </a>
+            <a
+              href="/tentang-kami"
+              class="inline-flex items-center gap-2 bg-brand-cream-50 dark:bg-stone-800 hover:bg-brand-sage-50 text-brand-brown-700 dark:text-stone-200 font-semibold px-6 py-3 rounded-full border border-brand-sage-200 dark:border-stone-700 text-sm transition-colors"
+            >
+              <span>Kenali Standar Dapur Kami</span>
+            </a>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 6. Artikel Edukasi Terbaru -->
+  <section class="py-16 md:py-24 bg-brand-cream-100 dark:bg-stone-950">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="flex flex-col md:flex-row md:items-end justify-between mb-12 gap-4 reveal">
+        <div>
+          <span class="text-xs font-bold uppercase tracking-widest text-brand-sage-600 dark:text-brand-sage-300 bg-white dark:bg-stone-800 px-3.5 py-1.5 rounded-full border border-brand-sage-200 dark:border-stone-700">
+            Blog Edukasi MPASI
+          </span>
+          <h2 class="text-2xl sm:text-3xl md:text-4xl font-extrabold font-display text-brand-brown-700 dark:text-white mt-3">
+            Artikel Terbaru untuk Orang Tua
+          </h2>
+          <p class="text-sm sm:text-base text-brand-brown-500 dark:text-stone-300 mt-2">
+            Panduan praktis seputar resep, tekstur, jadwal makan, dan solusi GTM harian.
+          </p>
+        </div>
+        <a
+          href="/blog"
+          class="inline-flex items-center gap-2 font-bold text-sm text-brand-brown-600 dark:text-brand-sage-200 hover:text-brand-sage-600 transition-colors"
+        >
+          <span>Lihat Semua Artikel</span>
+          <ArrowRight class="w-4 h-4" />
+        </a>
+      </div>
+
+      <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
+        {latestPosts.map((post) => (
+          <div class="flex">
+            <BlogCard post={post} />
+          </div>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <!-- 7. Alur Pemesanan Mudah & Komunitas Bunda -->
+  <section class="py-16 md:py-24 bg-white dark:bg-stone-900 border-t border-brand-sage-100 dark:border-stone-800">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-12">
+      <div class="text-center max-w-2xl mx-auto reveal">
+        <span class="inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-widest text-brand-sage-600 dark:text-brand-sage-300 bg-brand-sage-50 dark:bg-stone-800 px-3.5 py-1.5 rounded-full border border-brand-sage-200 dark:border-stone-700">
+          <PackageCheck class="w-3.5 h-3.5" />
+          <span>Belanja Aman & Mudah</span>
+        </span>
+        <h2 class="text-2xl sm:text-3xl md:text-4xl font-extrabold font-display text-brand-brown-700 dark:text-white mt-4">
+          Alur Pemesanan Langsung dari Dapur Momacy
+        </h2>
+        <p class="text-sm sm:text-base text-brand-brown-500 dark:text-stone-300 mt-2">
+          Dilayani langsung oleh tim Mommymo dengan pengemasan rapat & pengiriman ke seluruh Indonesia.
+        </p>
+      </div>
+
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
+        {orderSteps.map((st) => (
+          <div class="reveal p-6 rounded-3xl bg-brand-cream-50 dark:bg-stone-950 border border-brand-sage-200/70 dark:border-stone-800 flex flex-col justify-between">
+            <div>
+              <div class="w-9 h-9 rounded-full bg-brand-brown-500 text-white text-xs font-extrabold flex items-center justify-center mb-4">
+                {st.num}
+              </div>
+              <h3 class="text-base font-bold font-display text-brand-brown-700 dark:text-white mb-2">
+                {st.title}
+              </h3>
+              <p class="text-xs sm:text-sm text-brand-brown-500 dark:text-stone-400 leading-relaxed">
+                {st.desc}
+              </p>
+            </div>
+          </div>
+        ))}
+      </div>
+
+      <!-- Community TikTok Strip -->
+      <div class="reveal p-6 sm:p-8 rounded-3xl bg-brand-peach-50/80 dark:bg-stone-950 border border-brand-peach-200 dark:border-stone-800 flex flex-col md:flex-row items-center justify-between gap-6">
+        <div class="space-y-1.5 text-center md:text-left">
+          <span class="text-xs font-extrabold uppercase tracking-wider text-brand-peach-500 dark:text-brand-peach-300">
+            Komunitas Orang Tua Mommymo
+          </span>
+          <h3 class="text-xl sm:text-2xl font-extrabold font-display text-brand-brown-700 dark:text-white">
+            Ikuti Video Resep, Tips Anti-GTM & Review Harian di TikTok
+          </h3>
+          <p class="text-xs sm:text-sm text-brand-brown-500 dark:text-stone-300">
+            Lihat proses pengolahan higienis dapur kami dan inspirasi penyajian MPASI setiap hari di akun resmi {siteConfig.tiktokHandle}.
+          </p>
+        </div>
+        <a
+          href={siteConfig.tiktokUrl}
+          target="_blank"
+          rel="noopener noreferrer"
+          class="flex-shrink-0 inline-flex items-center gap-2 bg-brand-brown-700 hover:bg-brand-brown-800 text-white font-bold px-6 py-3.5 rounded-full text-xs sm:text-sm transition-colors shadow-sm"
+        >
+          <span>Kunjungi TikTok {siteConfig.tiktokHandle}</span>
+          <ExternalLink class="w-4 h-4" />
+        </a>
+      </div>
+    </div>
+  </section>
+
+  <!-- 8. CTA Utama -->
+  <section class="py-16 md:py-20 bg-gradient-to-r from-brand-sage-100 via-brand-cream-100 to-brand-peach-100 dark:from-stone-900 dark:via-stone-900 dark:to-stone-800 border-t border-brand-sage-200/60 dark:border-stone-800">
+    <div class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 text-center reveal">
+      <div class="w-14 h-14 mx-auto rounded-2xl bg-white dark:bg-stone-800 border border-brand-peach-200 dark:border-stone-700 flex items-center justify-center text-brand-peach-500 shadow-soft mb-6">
+        <Heart class="w-7 h-7" />
+      </div>
+      <h2 class="text-3xl sm:text-4xl font-extrabold font-display text-brand-brown-700 dark:text-white mb-4">
+        "{siteConfig.tagline}"
+      </h2>
+      <p class="text-base sm:text-lg text-brand-brown-500 dark:text-stone-300 max-w-2xl mx-auto mb-8 leading-relaxed">
+        Temukan pilihan varian {siteConfig.productBrand} favorit buah hati Anda, atau konsultasikan rekomendasi menu bersama tim kami melalui WhatsApp.
+      </p>
+      <div class="flex flex-col sm:flex-row justify-center items-center gap-4">
+        <a
+          href="/menu"
+          class="w-full sm:w-auto inline-flex items-center justify-center gap-2 bg-brand-brown-500 hover:bg-brand-brown-600 text-white font-bold px-7 py-3.5 rounded-full shadow-soft hover:shadow-warm transition-all text-sm sm:text-base"
+        >
+          <span>Pesan Menu Momacy Sekarang</span>
+          <ArrowRight class="w-4 h-4" />
+        </a>
+        <a
+          href={waConsultUrl}
+          target="_blank"
+          rel="noopener noreferrer"
+          class="w-full sm:w-auto inline-flex items-center justify-center gap-2 bg-white dark:bg-stone-800 hover:bg-brand-sage-50 text-brand-brown-700 dark:text-white font-semibold px-6 py-3.5 rounded-full border border-brand-sage-300 dark:border-stone-700 transition-colors text-sm sm:text-base"
+        >
+          <MessageCircle class="w-4 h-4 text-brand-sage-600" />
+          <span>Konsultasi via WhatsApp</span>
+        </a>
+      </div>
+    </div>
+  </section>
+</Layout>
