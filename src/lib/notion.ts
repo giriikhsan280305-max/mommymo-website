@@ -2,6 +2,12 @@ import { Client } from '@notionhq/client';
 import type { BlogCategory, BlogPost, NotionBlock } from '../types';
 import { blogCategories, demoArticleBlocks, demoArticles } from '../data/articles';
 
+type RichNotionBlock = NotionBlock & {
+  checked?: boolean;
+  hasColumnHeader?: boolean;
+  tableRows?: string[][];
+};
+
 function getEnv(key: string): string {
   // @ts-ignore
   if (typeof import.meta !== 'undefined' && import.meta.env && import.meta.env[key]) {
@@ -40,7 +46,87 @@ export function calculateReadingTime(text: string): string {
   return `${minutes} menit baca`;
 }
 
-function resolveCategory(tags: string[], explicitCategory?: string): BlogCategory {
+/**
+ * Mengonversi link berbagi Google Drive (/file/d/<ID>/view, open?id=<ID>, uc?id=<ID>)
+ * menjadi endpoint thumbnail langsung agar dapat dimuat oleh tag <img>.
+ */
+export function normalizeImageUrl(rawUrl?: string): string {
+  const fallback =
+    'https://images.unsplash.com/photo-1594824813583-9b168673f8e6?q=80&w=1200&auto=format&fit=crop';
+  if (!rawUrl || typeof rawUrl !== 'string') return fallback;
+  const url = rawUrl.trim();
+  if (!url) return fallback;
+
+  const fileMatch = url.match(/drive\.google\.com\/file\/d\/([a-zA-Z0-9_-]+)/);
+  if (fileMatch?.[1]) {
+    return `https://drive.google.com/thumbnail?id=${fileMatch[1]}&sz=w1200`;
+  }
+
+  const idParamMatch = url.match(/drive\.google\.com\/(?:open|uc)\?[^#]*id=([a-zA-Z0-9_-]+)/);
+  if (idParamMatch?.[1]) {
+    return `https://drive.google.com/thumbnail?id=${idParamMatch[1]}&sz=w1200`;
+  }
+
+  return url;
+}
+
+function extractPropertyText(prop: any): string {
+  if (!prop) return '';
+  if (Array.isArray(prop.rich_text) && prop.rich_text.length > 0) {
+    return prop.rich_text
+      .map((t: any) => t?.plain_text || '')
+      .join('')
+      .replace(/\s+/g, ' ')
+      .trim();
+  }
+  if (Array.isArray(prop.title) && prop.title.length > 0) {
+    return prop.title
+      .map((t: any) => t?.plain_text || '')
+      .join('')
+      .replace(/\s+/g, ' ')
+      .trim();
+  }
+  if (Array.isArray(prop.multi_select) && prop.multi_select.length > 0) {
+    return prop.multi_select
+      .map((o: any) => o?.name || '')
+      .filter(Boolean)
+      .join(' ')
+      .trim();
+  }
+  if (prop.select?.name) {
+    return String(prop.select.name).trim();
+  }
+  return '';
+}
+
+function extractPropertyTags(prop: any): string[] {
+  if (!prop) return [];
+  if (Array.isArray(prop.multi_select) && prop.multi_select.length > 0) {
+    return prop.multi_select.map((t: any) => String(t?.name || '').trim()).filter(Boolean);
+  }
+  if (prop.select?.name) {
+    return [String(prop.select.name).trim()].filter(Boolean);
+  }
+  if (Array.isArray(prop.rich_text) && prop.rich_text.length > 0) {
+    const raw = prop.rich_text
+      .map((t: any) => t?.plain_text || '')
+      .join('')
+      .trim();
+    if (!raw) return [];
+    return raw
+      .split(/[,;#|]+/)
+      .map((s: string) => s.trim())
+      .filter(Boolean);
+  }
+  return [];
+}
+
+function resolveCategory(
+  tags: string[],
+  explicitCategory?: string,
+  title = '',
+  excerpt = ''
+): BlogCategory {
   if (explicitCategory && blogCategories.includes(explicitCategory as BlogCategory)) {
     return explicitCategory as BlogCategory;
   }
@@ -48,12 +134,33 @@ function resolveCategory(tags: string[], explicitCategory?: string): BlogCategor
     const matched = blogCategories.find((c) => c.toLowerCase() === tag.toLowerCase());
     if (matched) return matched;
   }
+
+  const combined = `${tags.join(' ')} ${title} ${excerpt}`.toLowerCase();
+  if (/\bresep\b|\bmasak\b|\bbubur tim\b/.test(combined)) {
+    return 'Resep MPASI';
+  }
+  if (/\btekstur\b|\bpuree\b|\bfinger food\b/.test(combined)) {
+    return 'Tekstur Makanan';
+  }
+  if (/\bjadwal\b|\bfood prep\b|\bstok mpasi harian\b|\bporsi\b/.test(combined)) {
+    return 'Jadwal Makan';
+  }
+  if (/\banti-melempem\b|\bsimpan\b|\blabel gizi\b|\bkeamanan\b|\bhigienis\b|\bpengawet\b/.test(combined)) {
+    return 'Keamanan Pangan';
+  }
+  if (/\bgtm\b|\bgerakan tutup mulut\b|\bibu bekerja\b|\bparenting\b|\bdrama\b/.test(combined)) {
+    return 'Tips Parenting';
+  }
+  if (/\balbumin\b|\bzat besi\b|\banemia\b|\bprotein\b|\bstunting\b|\bnutrisi\b|\bgizi\b|\bomega-3\b/.test(combined)) {
+    return 'Nutrisi Bayi';
+  }
+
   return 'Edukasi MPASI';
 }
 
 /**
- * Mengambil seluruh artikel berstatus 'Published' dari Notion Database.
- * Jika token/database belum dikonfigurasi atau belum memiliki artikel Published,
+ * Mengambil seluruh artikel berstatus 'Published' atau 'Selesai' dari Notion Database.
+ * Jika token/database belum dikonfigurasi atau belum memiliki artikel aktif,
  * otomatis menggunakan data demo lokal agar website tetap berjalan penuh.
  */
 export async function getAllPosts(): Promise<BlogPost[]> {
@@ -105,18 +212,11 @@ export async function getAllPosts(): Promise<BlogPost[]> {
       return demoArticles;
     }
 
-    const joinText = (arr: any[]) =>
-      (arr || [])
-        .map((t: any) => t?.plain_text || '')
-        .join('')
-        .replace(/\s+/g, ' ')
-        .trim();
-
     const posts: BlogPost[] = response.results.map((page: any) => {
       const props = page.properties || {};
 
-      const rawTitle = joinText(props.Title?.title) || 'Tanpa Judul';
-      const rawSlug = slugify(joinText(props.Slug?.rich_text) || rawTitle);
+      const rawTitle = extractPropertyText(props.Title) || 'Tanpa Judul';
+      const rawSlug = slugify(extractPropertyText(props.Slug) || rawTitle);
       const status =
         props.Status?.select?.name || props.Status?.status?.name || 'Published';
       const date =
@@ -125,15 +225,16 @@ export async function getAllPosts(): Promise<BlogPost[]> {
         page.created_time?.split('T')[0] ||
         new Date().toISOString().split('T')[0];
       const updatedDate = page.last_edited_time?.split('T')[0] || date;
-      const tags: string[] =
-        props.Tags?.multi_select?.map((t: any) => t.name) || ['Edukasi MPASI'];
-      const explicitCat = props.Category?.select?.name || props.Kategori?.select?.name;
-      const category = resolveCategory(tags, explicitCat);
+
+      const parsedTags = extractPropertyTags(props.Tags);
+      const explicitCat =
+        extractPropertyText(props.Category) || extractPropertyText(props.Kategori);
       const excerpt =
-        joinText(props.Excerpt?.rich_text) ||
+        extractPropertyText(props.Excerpt) ||
         'Artikel informatif seputar nutrisi, resep, dan tumbuh kembang bayi persembahan Mommymo.';
-      const author =
-        joinText(props.Author?.rich_text) || 'Tim Edukasi Mommymo';
+      const category = resolveCategory(parsedTags, explicitCat, rawTitle, excerpt);
+      const tags = parsedTags.length > 0 ? parsedTags : [category];
+      const author = extractPropertyText(props.Author) || 'Tim Edukasi Mommymo';
 
       let coverImage =
         'https://images.unsplash.com/photo-1594824813583-9b168673f8e6?q=80&w=1200&auto=format&fit=crop';
@@ -145,6 +246,7 @@ export async function getAllPosts(): Promise<BlogPost[]> {
         coverImage =
           fileObj.type === 'external' ? fileObj.external.url : fileObj.file?.url || coverImage;
       }
+      coverImage = normalizeImageUrl(coverImage);
 
       return {
         id: page.id,
@@ -174,7 +276,7 @@ export async function getPostBySlug(slug: string): Promise<BlogPost | undefined>
   return posts.find((p) => p.slug === slug || slugify(p.slug) === slugify(slug));
 }
 
-export async function getPostBlocks(pageId: string, slug?: string): Promise<NotionBlock[]> {
+export async function getPostBlocks(pageId: string, slug?: string): Promise<RichNotionBlock[]> {
   const { token, databaseId } = getNotionCredentials();
 
   if (!token || !databaseId || pageId.startsWith('demo-')) {
@@ -186,44 +288,78 @@ export async function getPostBlocks(pageId: string, slug?: string): Promise<Noti
 
   try {
     const client = new Client({ auth: token });
-    const blocksResponse = await client.blocks.children.list({
-      block_id: pageId,
-      page_size: 100,
-    });
+    const rawBlocks: any[] = [];
+    let cursor: string | undefined = undefined;
 
-    const blocks: NotionBlock[] = [];
+    do {
+      const blocksResponse: any = await client.blocks.children.list({
+        block_id: pageId,
+        page_size: 100,
+        start_cursor: cursor,
+      });
+      rawBlocks.push(...(blocksResponse.results || []));
+      cursor = blocksResponse.has_more ? blocksResponse.next_cursor : undefined;
+    } while (cursor);
 
-    for (const block of blocksResponse.results as any[]) {
+    const blocks: RichNotionBlock[] = [];
+    const joinRich = (arr: any[]) => (arr || []).map((t: any) => t?.plain_text || '').join('');
+
+    for (const block of rawBlocks) {
       const type = block.type;
       let content = '';
       let caption = '';
       let language = '';
+      let checked: boolean | undefined = undefined;
+      let hasColumnHeader: boolean | undefined = undefined;
+      let tableRows: string[][] | undefined = undefined;
 
-      if (type === 'paragraph') {
-        content = block.paragraph?.rich_text?.map((t: any) => t.plain_text).join('') || '';
-      } else if (type === 'heading_1') {
-        content = block.heading_1?.rich_text?.map((t: any) => t.plain_text).join('') || '';
-      } else if (type === 'heading_2') {
-        content = block.heading_2?.rich_text?.map((t: any) => t.plain_text).join('') || '';
-      } else if (type === 'heading_3') {
-        content = block.heading_3?.rich_text?.map((t: any) => t.plain_text).join('') || '';
-      } else if (type === 'bulleted_list_item') {
-        content =
-          block.bulleted_list_item?.rich_text?.map((t: any) => t.plain_text).join('') || '';
-      } else if (type === 'numbered_list_item') {
-        content =
-          block.numbered_list_item?.rich_text?.map((t: any) => t.plain_text).join('') || '';
-      } else if (type === 'quote') {
-        content = block.quote?.rich_text?.map((t: any) => t.plain_text).join('') || '';
+      if (
+        type === 'paragraph' ||
+        type === 'heading_1' ||
+        type === 'heading_2' ||
+        type === 'heading_3' ||
+        type === 'heading_4' ||
+        type === 'bulleted_list_item' ||
+        type === 'numbered_list_item' ||
+        type === 'quote' ||
+        type === 'callout' ||
+        type === 'toggle'
+      ) {
+        content = joinRich(block[type]?.rich_text);
+      } else if (type === 'to_do') {
+        content = joinRich(block.to_do?.rich_text);
+        checked = Boolean(block.to_do?.checked);
       } else if (type === 'code') {
-        content = block.code?.rich_text?.map((t: any) => t.plain_text).join('') || '';
+        content = joinRich(block.code?.rich_text);
         language = block.code?.language || '';
+      } else if (type === 'divider') {
+        content = '---';
       } else if (type === 'image') {
-        content =
+        const rawImg =
           block.image?.type === 'external'
             ? block.image.external?.url
             : block.image?.file?.url || '';
-        caption = block.image?.caption?.map((t: any) => t.plain_text).join('') || '';
+        content = rawImg ? normalizeImageUrl(rawImg) : '';
+        caption = joinRich(block.image?.caption);
+      } else if (type === 'table') {
+        try {
+          const tableChildren: any = await client.blocks.children.list({
+            block_id: block.id,
+            page_size: 100,
+          });
+          const rows: string[][] = (tableChildren.results || [])
+            .filter((r: any) => r.type === 'table_row')
+            .map((r: any) =>
+              (r.table_row?.cells || []).map((cell: any[]) => joinRich(cell).trim())
+            );
+          if (rows.length > 0) {
+            tableRows = rows;
+            hasColumnHeader = Boolean(block.table?.has_column_header);
+            content = 'table';
+          }
+        } catch {
+          // Ignore malformed child table errors
+        }
       }
 
       if (content) {
@@ -233,6 +369,9 @@ export async function getPostBlocks(pageId: string, slug?: string): Promise<Noti
           content,
           caption,
           language,
+          checked,
+          hasColumnHeader,
+          tableRows,
         });
       }
     }
