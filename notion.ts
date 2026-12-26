@@ -2,7 +2,16 @@ import { Client } from '@notionhq/client';
 import type { BlogCategory, BlogPost, NotionBlock } from '../types';
 import { blogCategories, demoArticleBlocks, demoArticles } from '../data/articles';
 
+export type RichTextSegment = {
+  text: string;
+  href?: string | null;
+  bold?: boolean;
+  italic?: boolean;
+  code?: boolean;
+};
+
 type RichNotionBlock = NotionBlock & {
+  segments?: RichTextSegment[];
   checked?: boolean;
   hasColumnHeader?: boolean;
   tableRows?: string[][];
@@ -59,12 +68,17 @@ export function normalizeImageUrl(rawUrl?: string): string {
 
   const fileMatch = url.match(/drive\.google\.com\/file\/d\/([a-zA-Z0-9_-]+)/);
   if (fileMatch?.[1]) {
-    return `https://drive.google.com/thumbnail?id=${fileMatch[1]}&sz=w1200`;
+    return `/api/img?id=${fileMatch[1]}`;
   }
 
-  const idParamMatch = url.match(/drive\.google\.com\/(?:open|uc)\?[^#]*id=([a-zA-Z0-9_-]+)/);
+  const idParamMatch = url.match(/drive\.google\.com\/(?:open|uc|thumbnail)\?[^#]*id=([a-zA-Z0-9_-]+)/);
   if (idParamMatch?.[1]) {
-    return `https://drive.google.com/thumbnail?id=${idParamMatch[1]}&sz=w1200`;
+    return `/api/img?id=${idParamMatch[1]}`;
+  }
+
+  const lh3Match = url.match(/lh3\.googleusercontent\.com\/d\/([a-zA-Z0-9_-]+)/);
+  if (lh3Match?.[1]) {
+    return `/api/img?id=${lh3Match[1]}`;
   }
 
   return url;
@@ -303,10 +317,45 @@ export async function getPostBlocks(pageId: string, slug?: string): Promise<Rich
 
     const blocks: RichNotionBlock[] = [];
     const joinRich = (arr: any[]) => (arr || []).map((t: any) => t?.plain_text || '').join('');
+    const extractSegments = (arr: any[]): RichTextSegment[] => {
+      const segs: RichTextSegment[] = [];
+      for (const item of arr || []) {
+        const plain = item?.plain_text || '';
+        if (!plain) continue;
+        const explicitHref = item?.href || item?.text?.link?.url || null;
+        if (explicitHref) {
+          segs.push({
+            text: plain,
+            href: explicitHref,
+            bold: Boolean(item?.annotations?.bold),
+            italic: Boolean(item?.annotations?.italic),
+            code: Boolean(item?.annotations?.code),
+          });
+          continue;
+        }
+        // Auto-detect bare https:// URLs pasted as plain text
+        const parts = plain.split(/(https?:\/\/[^\s]+)/g);
+        for (const part of parts) {
+          if (!part) continue;
+          if (/^https?:\/\/[^\s]+$/.test(part)) {
+            segs.push({ text: part, href: part });
+          } else {
+            segs.push({
+              text: part,
+              bold: Boolean(item?.annotations?.bold),
+              italic: Boolean(item?.annotations?.italic),
+              code: Boolean(item?.annotations?.code),
+            });
+          }
+        }
+      }
+      return segs;
+    };
 
     for (const block of rawBlocks) {
       const type = block.type;
       let content = '';
+      let segments: RichTextSegment[] | undefined = undefined;
       let caption = '';
       let language = '';
       let checked: boolean | undefined = undefined;
@@ -326,8 +375,10 @@ export async function getPostBlocks(pageId: string, slug?: string): Promise<Rich
         type === 'toggle'
       ) {
         content = joinRich(block[type]?.rich_text);
+        segments = extractSegments(block[type]?.rich_text);
       } else if (type === 'to_do') {
         content = joinRich(block.to_do?.rich_text);
+        segments = extractSegments(block.to_do?.rich_text);
         checked = Boolean(block.to_do?.checked);
       } else if (type === 'code') {
         content = joinRich(block.code?.rich_text);
@@ -367,6 +418,7 @@ export async function getPostBlocks(pageId: string, slug?: string): Promise<Rich
           id: block.id,
           type,
           content,
+          segments,
           caption,
           language,
           checked,
