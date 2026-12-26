@@ -3,12 +3,19 @@ import { ArrowRight, Calendar, Check, Clock, Copy, ListOrdered, RefreshCw, Share
 import Layout from '../../layouts/Layout.astro';
 import Breadcrumbs from '../../components/Breadcrumbs.astro';
 import BlogCard from '../../components/BlogCard.astro';
-import { getPostBlocks, getPostBySlug, getRelatedPosts, slugify } from '../../lib/notion';
+import { getPostBlocks, getPostBySlug, getRelatedPosts, slugify, type RichTextSegment } from '../../lib/notion';
 import { siteConfig } from '../../data/site';
 import type { NotionBlock } from '../../types';
 
+type RichNotionBlock = NotionBlock & {
+  segments?: RichTextSegment[];
+  checked?: boolean;
+  hasColumnHeader?: boolean;
+  tableRows?: string[][];
+};
+
 export const prerender = false;
-Astro.response.headers.set('Cache-Control', 'public, s-maxage=60, stale-while-revalidate=300');
+Astro.response.headers.set('Cache-Control', 'public, max-age=0, s-maxage=15, stale-while-revalidate=30');
 
 const { slug } = Astro.params;
 const post = slug ? await getPostBySlug(slug) : undefined;
@@ -22,9 +29,9 @@ const relatedPosts = await getRelatedPosts(post.slug, post.tags, 3);
 
 // Group consecutive list blocks so <ul> and <ol> are valid HTML lists
 type GroupedBlock =
-  | { kind: 'single'; block: NotionBlock; anchorId?: string }
-  | { kind: 'bullet_list'; items: NotionBlock[] }
-  | { kind: 'numbered_list'; items: NotionBlock[] };
+  | { kind: 'single'; block: RichNotionBlock; anchorId?: string }
+  | { kind: 'bullet_list'; items: RichNotionBlock[] }
+  | { kind: 'numbered_list'; items: RichNotionBlock[] };
 
 const groupedBlocks: GroupedBlock[] = [];
 const tocItems: { id: string; text: string; level: 2 | 3 }[] = [];
@@ -44,13 +51,15 @@ for (const block of blocks) {
     } else {
       groupedBlocks.push({ kind: 'numbered_list', items: [block] });
     }
-  } else if (block.type === 'heading_2' || block.type === 'heading_3') {
+  } else if (block.type === 'heading_2' || block.type === 'heading_3' || block.type === 'heading_4') {
     const anchorId = `${slugify(block.content)}-${tocItems.length + 1}`;
-    tocItems.push({
-      id: anchorId,
-      text: block.content,
-      level: block.type === 'heading_2' ? 2 : 3,
-    });
+    if (block.type === 'heading_2' || block.type === 'heading_3') {
+      tocItems.push({
+        id: anchorId,
+        text: block.content,
+        level: block.type === 'heading_2' ? 2 : 3,
+      });
+    }
     groupedBlocks.push({ kind: 'single', block, anchorId });
   } else {
     groupedBlocks.push({ kind: 'single', block });
@@ -186,6 +195,8 @@ const breadcrumbSchema = {
         alt={`${post.title} - Mommymo`}
         loading="eager"
         decoding="async"
+        referrerpolicy="no-referrer"
+        onerror="this.onerror=null;this.src='/images/hero-mpasi.jpg';"
         class="w-full h-72 sm:h-96 md:h-[460px] object-cover"
       />
       <figcaption class="text-xs text-center text-brand-brown-400 dark:text-stone-400 py-2.5 px-4 bg-brand-cream-50 dark:bg-stone-900 italic">
@@ -238,7 +249,28 @@ const breadcrumbSchema = {
             return (
               <ul>
                 {entry.items.map((item) => (
-                  <li>{item.content}</li>
+                  <li>
+                    {item.segments && item.segments.length > 0
+                      ? item.segments.map((seg) =>
+                          seg.href ? (
+                            <a
+                              href={seg.href}
+                              target={seg.href.startsWith('http') && !seg.href.includes('mommymo-webs.vercel.app') ? '_blank' : undefined}
+                              rel={seg.href.startsWith('http') && !seg.href.includes('mommymo-webs.vercel.app') ? 'noopener noreferrer' : undefined}
+                              class="font-semibold text-brand-sage-600 dark:text-brand-sage-300 underline decoration-brand-sage-400 underline-offset-4 hover:text-brand-brown-700"
+                            >
+                              {seg.text}
+                            </a>
+                          ) : seg.bold ? (
+                            <strong>{seg.text}</strong>
+                          ) : seg.italic ? (
+                            <em>{seg.text}</em>
+                          ) : (
+                            seg.text
+                          )
+                        )
+                      : item.content}
+                  </li>
                 ))}
               </ul>
             );
@@ -247,17 +279,153 @@ const breadcrumbSchema = {
             return (
               <ol>
                 {entry.items.map((item) => (
-                  <li>{item.content}</li>
+                  <li>
+                    {item.segments && item.segments.length > 0
+                      ? item.segments.map((seg) =>
+                          seg.href ? (
+                            <a
+                              href={seg.href}
+                              target={seg.href.startsWith('http') && !seg.href.includes('mommymo-webs.vercel.app') ? '_blank' : undefined}
+                              rel={seg.href.startsWith('http') && !seg.href.includes('mommymo-webs.vercel.app') ? 'noopener noreferrer' : undefined}
+                              class="font-semibold text-brand-sage-600 dark:text-brand-sage-300 underline decoration-brand-sage-400 underline-offset-4 hover:text-brand-brown-700"
+                            >
+                              {seg.text}
+                            </a>
+                          ) : seg.bold ? (
+                            <strong>{seg.text}</strong>
+                          ) : seg.italic ? (
+                            <em>{seg.text}</em>
+                          ) : (
+                            seg.text
+                          )
+                        )
+                      : item.content}
+                  </li>
                 ))}
               </ol>
             );
           }
           const block = entry.block;
+          const renderSegments = (segs?: RichTextSegment[], fallbackText = '') =>
+            segs && segs.length > 0
+              ? segs.map((seg) =>
+                  seg.href ? (
+                    <a
+                      href={seg.href}
+                      target={seg.href.startsWith('http') && !seg.href.includes('mommymo-webs.vercel.app') ? '_blank' : undefined}
+                      rel={seg.href.startsWith('http') && !seg.href.includes('mommymo-webs.vercel.app') ? 'noopener noreferrer' : undefined}
+                      class="font-bold text-brand-sage-600 dark:text-brand-sage-300 underline decoration-brand-sage-400 underline-offset-4 hover:text-brand-brown-700 dark:hover:text-white transition-colors"
+                    >
+                      {seg.text}
+                    </a>
+                  ) : seg.bold ? (
+                    <strong>{seg.text}</strong>
+                  ) : seg.italic ? (
+                    <em>{seg.text}</em>
+                  ) : seg.code ? (
+                    <code>{seg.text}</code>
+                  ) : (
+                    seg.text
+                  )
+                )
+              : fallbackText;
+
           if (block.type === 'heading_1') return <h1>{block.content}</h1>;
           if (block.type === 'heading_2') return <h2 id={entry.anchorId}>{block.content}</h2>;
           if (block.type === 'heading_3') return <h3 id={entry.anchorId}>{block.content}</h3>;
-          if (block.type === 'paragraph') return <p>{block.content}</p>;
-          if (block.type === 'quote') return <blockquote>{block.content}</blockquote>;
+          if (block.type === 'heading_4') {
+            return (
+              <h4
+                id={entry.anchorId}
+                class="text-base md:text-lg font-bold mt-5 mb-2 text-brand-brown-700 dark:text-brand-peach-200 scroll-mt-24"
+              >
+                {block.content}
+              </h4>
+            );
+          }
+          if (block.type === 'paragraph' || block.type === 'toggle') {
+            return <p>{renderSegments(block.segments, block.content)}</p>;
+          }
+          if (block.type === 'callout') {
+            const linkSegments = (block.segments || []).filter((s) => Boolean(s.href));
+            const plainSegments = (block.segments || []).filter((s) => !s.href);
+            return (
+              <div class="my-7 p-6 rounded-3xl bg-gradient-to-br from-brand-sage-50 via-brand-cream-50 to-brand-peach-50 dark:from-stone-900 dark:to-stone-800 border border-brand-sage-200 dark:border-stone-700 shadow-soft space-y-4">
+                <p class="!mb-0 text-sm sm:text-base font-medium text-brand-brown-700 dark:text-stone-100 leading-relaxed">
+                  {linkSegments.length > 1 && plainSegments.length > 0
+                    ? renderSegments(plainSegments, block.content)
+                    : renderSegments(block.segments, block.content)}
+                </p>
+                {linkSegments.length > 0 && (
+                  <div class="flex flex-wrap gap-3">
+                    {linkSegments.map((seg, idx) => (
+                      <a
+                        href={seg.href || '/menu'}
+                        target={
+                          seg.href?.startsWith('http') && !seg.href.includes('mommymo-webs.vercel.app')
+                            ? '_blank'
+                            : undefined
+                        }
+                        rel={
+                          seg.href?.startsWith('http') && !seg.href.includes('mommymo-webs.vercel.app')
+                            ? 'noopener noreferrer'
+                            : undefined
+                        }
+                        class={`inline-flex items-center justify-center gap-1.5 font-bold px-5 py-2.5 rounded-full text-xs sm:text-sm transition-colors shadow-sm ${
+                          idx === 0
+                            ? 'bg-brand-brown-500 hover:bg-brand-brown-600 text-white'
+                            : 'bg-brand-sage-500 hover:bg-brand-sage-600 text-white'
+                        }`}
+                      >
+                        <span>{seg.text}</span>
+                        <ArrowRight class="w-4 h-4" />
+                      </a>
+                    ))}
+                  </div>
+                )}
+              </div>
+            );
+          }
+          if (block.type === 'quote') {
+            return <blockquote>{renderSegments(block.segments, block.content)}</blockquote>;
+          }
+          if (block.type === 'to_do') {
+            return (
+              <p class="flex items-start gap-2">
+                <span>{block.checked ? '☑' : '☐'}</span>
+                <span>{block.content}</span>
+              </p>
+            );
+          }
+          if (block.type === 'divider') return <hr class="my-8 border-brand-sage-200 dark:border-stone-800" />;
+          if (block.type === 'table' && block.tableRows && block.tableRows.length > 0) {
+            const headerRow = block.hasColumnHeader ? block.tableRows[0] : null;
+            const bodyRows = block.hasColumnHeader ? block.tableRows.slice(1) : block.tableRows;
+            return (
+              <div class="overflow-x-auto my-6 rounded-2xl border border-brand-sage-200 dark:border-stone-800 shadow-soft">
+                <table class="min-w-full text-sm text-left border-collapse">
+                  {headerRow && (
+                    <thead class="bg-brand-sage-100/80 dark:bg-stone-800 text-brand-brown-700 dark:text-white font-bold">
+                      <tr>
+                        {headerRow.map((cell) => (
+                          <th class="px-4 py-3 border-b border-brand-sage-200 dark:border-stone-700">{cell}</th>
+                        ))}
+                      </tr>
+                    </thead>
+                  )}
+                  <tbody class="divide-y divide-brand-sage-100 dark:divide-stone-800 bg-white dark:bg-stone-900">
+                    {bodyRows.map((row) => (
+                      <tr>
+                        {row.map((cell) => (
+                          <td class="px-4 py-3 text-brand-brown-600 dark:text-stone-200 align-top">{cell}</td>
+                        ))}
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+            );
+          }
           if (block.type === 'code') {
             return (
               <pre>
@@ -273,6 +441,8 @@ const breadcrumbSchema = {
                   alt={block.caption || `${post.title} - ilustrasi Mommymo`}
                   loading="lazy"
                   decoding="async"
+                  referrerpolicy="no-referrer"
+                  onerror="this.onerror=null;this.src='/images/hero-mpasi.jpg';"
                 />
                 {block.caption && (
                   <figcaption class="text-center text-xs text-brand-brown-400 dark:text-stone-400 mt-2 italic">
@@ -392,3 +562,4 @@ const breadcrumbSchema = {
     }
   })();
 </script>
+
