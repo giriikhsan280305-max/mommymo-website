@@ -3,11 +3,12 @@ import { ArrowRight, Calendar, Check, Clock, Copy, ListOrdered, RefreshCw, Share
 import Layout from '../../layouts/Layout.astro';
 import Breadcrumbs from '../../components/Breadcrumbs.astro';
 import BlogCard from '../../components/BlogCard.astro';
-import { getPostBlocks, getPostBySlug, getRelatedPosts, slugify } from '../../lib/notion';
+import { getPostBlocks, getPostBySlug, getRelatedPosts, slugify, type RichTextSegment } from '../../lib/notion';
 import { siteConfig } from '../../data/site';
 import type { NotionBlock } from '../../types';
 
 type RichNotionBlock = NotionBlock & {
+  segments?: RichTextSegment[];
   checked?: boolean;
   hasColumnHeader?: boolean;
   tableRows?: string[][];
@@ -248,7 +249,28 @@ const breadcrumbSchema = {
             return (
               <ul>
                 {entry.items.map((item) => (
-                  <li>{item.content}</li>
+                  <li>
+                    {item.segments && item.segments.length > 0
+                      ? item.segments.map((seg) =>
+                          seg.href ? (
+                            <a
+                              href={seg.href}
+                              target={seg.href.startsWith('http') && !seg.href.includes('mommymo-webs.vercel.app') ? '_blank' : undefined}
+                              rel={seg.href.startsWith('http') && !seg.href.includes('mommymo-webs.vercel.app') ? 'noopener noreferrer' : undefined}
+                              class="font-semibold text-brand-sage-600 dark:text-brand-sage-300 underline decoration-brand-sage-400 underline-offset-4 hover:text-brand-brown-700"
+                            >
+                              {seg.text}
+                            </a>
+                          ) : seg.bold ? (
+                            <strong>{seg.text}</strong>
+                          ) : seg.italic ? (
+                            <em>{seg.text}</em>
+                          ) : (
+                            seg.text
+                          )
+                        )
+                      : item.content}
+                  </li>
                 ))}
               </ul>
             );
@@ -257,12 +279,57 @@ const breadcrumbSchema = {
             return (
               <ol>
                 {entry.items.map((item) => (
-                  <li>{item.content}</li>
+                  <li>
+                    {item.segments && item.segments.length > 0
+                      ? item.segments.map((seg) =>
+                          seg.href ? (
+                            <a
+                              href={seg.href}
+                              target={seg.href.startsWith('http') && !seg.href.includes('mommymo-webs.vercel.app') ? '_blank' : undefined}
+                              rel={seg.href.startsWith('http') && !seg.href.includes('mommymo-webs.vercel.app') ? 'noopener noreferrer' : undefined}
+                              class="font-semibold text-brand-sage-600 dark:text-brand-sage-300 underline decoration-brand-sage-400 underline-offset-4 hover:text-brand-brown-700"
+                            >
+                              {seg.text}
+                            </a>
+                          ) : seg.bold ? (
+                            <strong>{seg.text}</strong>
+                          ) : seg.italic ? (
+                            <em>{seg.text}</em>
+                          ) : (
+                            seg.text
+                          )
+                        )
+                      : item.content}
+                  </li>
                 ))}
               </ol>
             );
           }
           const block = entry.block;
+          const renderSegments = (segs?: RichTextSegment[], fallbackText = '') =>
+            segs && segs.length > 0
+              ? segs.map((seg) =>
+                  seg.href ? (
+                    <a
+                      href={seg.href}
+                      target={seg.href.startsWith('http') && !seg.href.includes('mommymo-webs.vercel.app') ? '_blank' : undefined}
+                      rel={seg.href.startsWith('http') && !seg.href.includes('mommymo-webs.vercel.app') ? 'noopener noreferrer' : undefined}
+                      class="font-bold text-brand-sage-600 dark:text-brand-sage-300 underline decoration-brand-sage-400 underline-offset-4 hover:text-brand-brown-700 dark:hover:text-white transition-colors"
+                    >
+                      {seg.text}
+                    </a>
+                  ) : seg.bold ? (
+                    <strong>{seg.text}</strong>
+                  ) : seg.italic ? (
+                    <em>{seg.text}</em>
+                  ) : seg.code ? (
+                    <code>{seg.text}</code>
+                  ) : (
+                    seg.text
+                  )
+                )
+              : fallbackText;
+
           if (block.type === 'heading_1') return <h1>{block.content}</h1>;
           if (block.type === 'heading_2') return <h2 id={entry.anchorId}>{block.content}</h2>;
           if (block.type === 'heading_3') return <h3 id={entry.anchorId}>{block.content}</h3>;
@@ -276,8 +343,52 @@ const breadcrumbSchema = {
               </h4>
             );
           }
-          if (block.type === 'paragraph' || block.type === 'toggle') return <p>{block.content}</p>;
-          if (block.type === 'quote' || block.type === 'callout') return <blockquote>{block.content}</blockquote>;
+          if (block.type === 'paragraph' || block.type === 'toggle') {
+            return <p>{renderSegments(block.segments, block.content)}</p>;
+          }
+          if (block.type === 'callout') {
+            const linkSegments = (block.segments || []).filter((s) => Boolean(s.href));
+            const plainSegments = (block.segments || []).filter((s) => !s.href);
+            return (
+              <div class="my-7 p-6 rounded-3xl bg-gradient-to-br from-brand-sage-50 via-brand-cream-50 to-brand-peach-50 dark:from-stone-900 dark:to-stone-800 border border-brand-sage-200 dark:border-stone-700 shadow-soft space-y-4">
+                <p class="!mb-0 text-sm sm:text-base font-medium text-brand-brown-700 dark:text-stone-100 leading-relaxed">
+                  {linkSegments.length > 1 && plainSegments.length > 0
+                    ? renderSegments(plainSegments, block.content)
+                    : renderSegments(block.segments, block.content)}
+                </p>
+                {linkSegments.length > 0 && (
+                  <div class="flex flex-wrap gap-3">
+                    {linkSegments.map((seg, idx) => (
+                      <a
+                        href={seg.href || '/menu'}
+                        target={
+                          seg.href?.startsWith('http') && !seg.href.includes('mommymo-webs.vercel.app')
+                            ? '_blank'
+                            : undefined
+                        }
+                        rel={
+                          seg.href?.startsWith('http') && !seg.href.includes('mommymo-webs.vercel.app')
+                            ? 'noopener noreferrer'
+                            : undefined
+                        }
+                        class={`inline-flex items-center justify-center gap-1.5 font-bold px-5 py-2.5 rounded-full text-xs sm:text-sm transition-colors shadow-sm ${
+                          idx === 0
+                            ? 'bg-brand-brown-500 hover:bg-brand-brown-600 text-white'
+                            : 'bg-brand-sage-500 hover:bg-brand-sage-600 text-white'
+                        }`}
+                      >
+                        <span>{seg.text}</span>
+                        <ArrowRight class="w-4 h-4" />
+                      </a>
+                    ))}
+                  </div>
+                )}
+              </div>
+            );
+          }
+          if (block.type === 'quote') {
+            return <blockquote>{renderSegments(block.segments, block.content)}</blockquote>;
+          }
           if (block.type === 'to_do') {
             return (
               <p class="flex items-start gap-2">
