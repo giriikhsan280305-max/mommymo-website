@@ -4,6 +4,7 @@ import Layout from '../../layouts/Layout.astro';
 import Breadcrumbs from '../../components/Breadcrumbs.astro';
 import BlogCard from '../../components/BlogCard.astro';
 import { getPostBlocks, getPostBySlug, getRelatedPosts, slugify, type RichTextSegment } from '../../lib/notion';
+import { products } from '../../data/products';
 import { siteConfig } from '../../data/site';
 import type { NotionBlock } from '../../types';
 
@@ -26,6 +27,17 @@ if (!post) {
 
 const blocks = await getPostBlocks(post.id, post.slug);
 const relatedPosts = await getRelatedPosts(post.slug, post.tags, 3);
+
+// Match up to 2 relevant Momacy products based on article title/tags
+const searchHaystack = `${post.title} ${post.tags.join(' ')} ${post.excerpt}`.toLowerCase();
+const matchedProducts = products
+  .filter((prod) => {
+    const keywords = prod.name.toLowerCase().replace('kremesan', '').trim().split(/\s+/);
+    return keywords.some((kw) => kw.length > 3 && searchHaystack.includes(kw));
+  })
+  .slice(0, 2);
+const recommendedProducts =
+  matchedProducts.length > 0 ? matchedProducts : products.filter((p) => p.featured).slice(0, 2);
 
 // Group consecutive list blocks so <ul> and <ol> are valid HTML lists
 type GroupedBlock =
@@ -508,6 +520,55 @@ const breadcrumbSchema = {
         <ArrowRight class="w-4 h-4" />
       </a>
     </div>
+
+    <!-- Recommended Products for This Article -->
+    {recommendedProducts.length > 0 && (
+      <section class="my-12 p-6 sm:p-8 rounded-3xl bg-white dark:bg-stone-900 border border-brand-sage-200/70 dark:border-stone-800 shadow-soft">
+        <div class="flex items-center justify-between gap-4 mb-5">
+          <div>
+            <span class="text-[11px] font-extrabold uppercase tracking-widest text-brand-sage-600 dark:text-brand-sage-300">
+              Rekomendasi Menu Momacy
+            </span>
+            <h2 class="text-lg sm:text-xl font-extrabold font-display text-brand-brown-700 dark:text-white mt-0.5">
+              Varian yang Cocok dengan Artikel Ini
+            </h2>
+          </div>
+          <a href="/menu" class="text-xs font-bold text-brand-sage-600 dark:text-brand-sage-300 hover:underline whitespace-nowrap">
+            Semua Menu →
+          </a>
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          {recommendedProducts.map((prod) => (
+            <a
+              href={`/menu?produk=${prod.slug}`}
+              class="group flex items-center gap-4 p-3.5 rounded-2xl bg-brand-cream-50 dark:bg-stone-950 border border-brand-sage-100 dark:border-stone-800 hover:border-brand-sage-300 transition-all"
+            >
+              <img
+                src={prod.image}
+                alt={prod.imageAlt}
+                loading="lazy"
+                referrerpolicy="no-referrer"
+                class="w-20 h-20 rounded-xl object-cover flex-shrink-0"
+              />
+              <div class="min-w-0 flex-1">
+                <span class="text-[10px] font-bold uppercase tracking-wider text-brand-sage-600 dark:text-brand-sage-300">
+                  {prod.category}
+                </span>
+                <h3 class="text-sm font-extrabold font-display text-brand-brown-700 dark:text-white group-hover:text-brand-sage-600 truncate">
+                  {prod.name}
+                </h3>
+                <p class="text-xs font-bold text-brand-brown-500 dark:text-brand-peach-200 mt-1 truncate">
+                  {prod.priceFormatted}
+                </p>
+                <span class="inline-flex items-center gap-1 text-[11px] font-bold text-brand-sage-600 dark:text-brand-sage-300 mt-1">
+                  Pilih Ukuran &amp; Pesan →
+                </span>
+              </div>
+            </a>
+          ))}
+        </div>
+      </section>
+    )}
 
     <!-- Related Articles -->
     {relatedPosts.length > 0 && (
