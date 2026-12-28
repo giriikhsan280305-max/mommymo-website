@@ -11,7 +11,9 @@ import {
   Search,
   ShieldCheck,
   ShoppingBag,
+  ShoppingCart,
   Sparkles,
+  Trash2,
   X,
 } from 'lucide-astro';
 import Layout from '../layouts/Layout.astro';
@@ -253,15 +255,14 @@ const catalogSchema = {
                     <span>Pilih Ukuran</span>
                   </button>
 
-                  <a
-                    href={orderUrl}
-                    target="_blank"
-                    rel="noopener noreferrer"
+                  <button
+                    type="button"
+                    data-quick-add={item.slug}
                     class="inline-flex items-center justify-center gap-1.5 px-3.5 py-2.5 rounded-full text-xs font-bold bg-brand-brown-500 hover:bg-brand-brown-600 text-white transition-colors"
                   >
-                    <ShoppingBag class="w-3.5 h-3.5" />
-                    <span>Pesan Cepat</span>
-                  </a>
+                    <ShoppingCart class="w-3.5 h-3.5" />
+                    <span>+ Keranjang</span>
+                  </button>
                 </div>
               </div>
             </div>
@@ -406,6 +407,14 @@ const catalogSchema = {
         </div>
 
         <div class="pt-1 flex flex-col sm:flex-row gap-3">
+          <button
+            id="modal-add-cart-btn"
+            type="button"
+            class="flex-1 inline-flex items-center justify-center gap-2 bg-brand-sage-500 hover:bg-brand-sage-600 text-white font-bold px-6 py-3.5 rounded-full text-sm transition-colors shadow-soft"
+          >
+            <ShoppingCart class="w-4 h-4" />
+            <span>+ Tambah ke Keranjang</span>
+          </button>
           <a
             id="modal-order-link"
             href="#"
@@ -415,6 +424,90 @@ const catalogSchema = {
           >
             <MessageCircle class="w-4 h-4" />
             <span id="modal-order-label">Pesan Sekarang via WhatsApp</span>
+          </a>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Floating Cart Trigger (Bottom Left) -->
+  <button
+    id="floating-cart-btn"
+    type="button"
+    aria-label="Buka Keranjang Belanja Momacy"
+    class="hidden fixed bottom-5 left-5 z-40 inline-flex items-center gap-2.5 bg-brand-brown-600 hover:bg-brand-brown-700 text-white font-bold px-4 py-3 rounded-full shadow-warm transition-all hover:-translate-y-0.5 border border-brand-peach-300/40"
+  >
+    <ShoppingCart class="w-4 h-4 text-brand-peach-300" />
+    <span class="text-xs sm:text-sm">
+      Keranjang (<span id="cart-count-badge">0</span>)
+    </span>
+    <span id="cart-total-pill" class="text-xs font-extrabold bg-white/15 px-2.5 py-0.5 rounded-full tabular-nums">
+      Rp 0
+    </span>
+  </button>
+
+  <!-- Cart Drawer Modal -->
+  <div
+    id="cart-modal"
+    role="dialog"
+    aria-modal="true"
+    aria-labelledby="cart-modal-title"
+    class="hidden fixed inset-0 z-50 bg-stone-950/60 backdrop-blur-sm flex justify-end"
+  >
+    <div class="bg-white dark:bg-stone-900 w-full max-w-md h-full flex flex-col justify-between border-l border-brand-sage-200 dark:border-stone-800 shadow-2xl">
+      <div class="p-5 sm:p-6 border-b border-brand-sage-100 dark:border-stone-800 flex items-center justify-between">
+        <div class="flex items-center gap-2.5">
+          <div class="w-9 h-9 rounded-full bg-brand-sage-100 dark:bg-stone-800 text-brand-sage-600 flex items-center justify-center">
+            <ShoppingBag class="w-4 h-4" />
+          </div>
+          <div>
+            <h2 id="cart-modal-title" class="text-lg font-extrabold font-display text-brand-brown-700 dark:text-white">
+              Keranjang Momacy
+            </h2>
+            <p class="text-[11px] text-brand-brown-400 dark:text-stone-400">
+              Campur varian &amp; pesan sekaligus dalam 1 chat
+            </p>
+          </div>
+        </div>
+        <button
+          id="close-cart-btn"
+          type="button"
+          aria-label="Tutup keranjang"
+          class="w-9 h-9 rounded-full bg-brand-cream-50 dark:bg-stone-800 text-brand-brown-600 dark:text-stone-200 flex items-center justify-center hover:bg-brand-sage-100"
+        >
+          <X class="w-4 h-4" />
+        </button>
+      </div>
+
+      <div id="cart-items-list" class="flex-1 overflow-y-auto p-5 sm:p-6 space-y-3"></div>
+
+      <div class="p-5 sm:p-6 border-t border-brand-sage-100 dark:border-stone-800 bg-brand-cream-50/70 dark:bg-stone-950 space-y-4">
+        <div class="flex items-center justify-between">
+          <span class="text-xs font-bold uppercase tracking-wider text-brand-brown-500 dark:text-stone-400">
+            Estimasi Total
+          </span>
+          <span id="cart-grand-total" class="text-xl font-extrabold font-display tabular-nums text-brand-brown-700 dark:text-brand-peach-200">
+            Rp 0
+          </span>
+        </div>
+        <div class="flex gap-2.5">
+          <button
+            id="clear-cart-btn"
+            type="button"
+            aria-label="Kosongkan keranjang"
+            class="px-4 py-3 rounded-full border border-brand-sage-200 dark:border-stone-700 text-xs font-bold text-brand-brown-500 dark:text-stone-300 hover:bg-red-50 hover:text-red-600 transition-colors"
+          >
+            <Trash2 class="w-4 h-4" />
+          </button>
+          <a
+            id="cart-checkout-wa"
+            href="#"
+            target="_blank"
+            rel="noopener noreferrer"
+            class="flex-1 inline-flex items-center justify-center gap-2 bg-brand-brown-500 hover:bg-brand-brown-600 text-white font-bold px-5 py-3 rounded-full text-sm transition-colors shadow-soft"
+          >
+            <MessageCircle class="w-4 h-4" />
+            <span>Checkout via WhatsApp</span>
           </a>
         </div>
       </div>
@@ -741,5 +834,197 @@ const catalogSchema = {
     if (qProd) {
       openDetail(qProd);
     }
+
+    // --- Multi-Variant Shopping Cart ---
+    var CART_KEY = 'mommymo_cart_v1';
+    var cart = [];
+    try {
+      cart = JSON.parse(localStorage.getItem(CART_KEY) || '[]') || [];
+    } catch (e) {
+      cart = [];
+    }
+
+    var floatingCartBtn = document.getElementById('floating-cart-btn');
+    var cartCountBadge = document.getElementById('cart-count-badge');
+    var cartTotalPill = document.getElementById('cart-total-pill');
+    var cartModal = document.getElementById('cart-modal');
+    var closeCartBtn = document.getElementById('close-cart-btn');
+    var cartItemsList = document.getElementById('cart-items-list');
+    var cartGrandTotal = document.getElementById('cart-grand-total');
+    var clearCartBtn = document.getElementById('clear-cart-btn');
+    var cartCheckoutWa = document.getElementById('cart-checkout-wa');
+    var modalAddCartBtn = document.getElementById('modal-add-cart-btn');
+
+    function saveCart() {
+      try {
+        localStorage.setItem(CART_KEY, JSON.stringify(cart));
+      } catch (e) {}
+    }
+
+    function renderCart() {
+      var totalQty = 0;
+      var totalAmt = 0;
+      cart.forEach(function (item) {
+        totalQty += item.qty;
+        totalAmt += item.price * item.qty;
+      });
+
+      if (cartCountBadge) cartCountBadge.textContent = String(totalQty);
+      if (cartTotalPill) cartTotalPill.textContent = formatRupiah(totalAmt);
+      if (cartGrandTotal) cartGrandTotal.textContent = formatRupiah(totalAmt);
+      if (floatingCartBtn) {
+        floatingCartBtn.classList.toggle('hidden', totalQty === 0);
+      }
+
+      if (cartItemsList) {
+        if (cart.length === 0) {
+          cartItemsList.innerHTML =
+            '<div class="text-center py-12 text-sm text-brand-brown-400 dark:text-stone-400">Keranjang masih kosong. Pilih varian Momacy favorit Bunda di halaman menu.</div>';
+        } else {
+          cartItemsList.innerHTML = '';
+          cart.forEach(function (item, idx) {
+            var row = document.createElement('div');
+            row.className =
+              'p-3.5 rounded-2xl bg-brand-cream-50 dark:bg-stone-950 border border-brand-sage-100 dark:border-stone-800 flex items-center justify-between gap-3';
+            row.innerHTML =
+              '<div class="min-w-0 flex-1">' +
+              '<p class="text-sm font-bold text-brand-brown-700 dark:text-white truncate">' + item.name + '</p>' +
+              '<p class="text-xs text-brand-brown-400 dark:text-stone-400">Kemasan ' + item.sizeLabel + ' • ' + formatRupiah(item.price) + '</p>' +
+              '</div>' +
+              '<div class="flex items-center gap-1.5">' +
+              '<button type="button" data-cart-dec="' + idx + '" class="w-7 h-7 rounded-full bg-white dark:bg-stone-900 border border-brand-sage-200 dark:border-stone-700 text-xs font-bold">-</button>' +
+              '<span class="w-6 text-center text-xs font-extrabold tabular-nums">' + item.qty + '</span>' +
+              '<button type="button" data-cart-inc="' + idx + '" class="w-7 h-7 rounded-full bg-white dark:bg-stone-900 border border-brand-sage-200 dark:border-stone-700 text-xs font-bold">+</button>' +
+              '</div>';
+            cartItemsList.appendChild(row);
+          });
+
+          Array.from(cartItemsList.querySelectorAll('[data-cart-dec]')).forEach(function (b) {
+            b.addEventListener('click', function () {
+              var i = parseInt(b.getAttribute('data-cart-dec'), 10);
+              if (cart[i]) {
+                if (cart[i].qty > 1) cart[i].qty--;
+                else cart.splice(i, 1);
+                saveCart();
+                renderCart();
+              }
+            });
+          });
+          Array.from(cartItemsList.querySelectorAll('[data-cart-inc]')).forEach(function (b) {
+            b.addEventListener('click', function () {
+              var i = parseInt(b.getAttribute('data-cart-inc'), 10);
+              if (cart[i] && cart[i].qty < 50) {
+                cart[i].qty++;
+                saveCart();
+                renderCart();
+              }
+            });
+          });
+        }
+      }
+
+      if (cartCheckoutWa) {
+        if (cart.length === 0) {
+          cartCheckoutWa.href = 'https://wa.me/' + whatsappNumber;
+        } else {
+          var lines = ['Halo Mommymo, saya ingin memesan varian Momacy berikut:'];
+          cart.forEach(function (it, i) {
+            lines.push(
+              (i + 1) + '. *' + it.name + '* (' + it.sizeLabel + ') x' + it.qty + ' = ' + formatRupiah(it.price * it.qty)
+            );
+          });
+          lines.push('\n*Estimasi Total:* ' + formatRupiah(totalAmt));
+          lines.push('Mohon info ongkos kirim dan ketersediaan stoknya ya.');
+          cartCheckoutWa.href = 'https://wa.me/' + whatsappNumber + '?text=' + encodeURIComponent(lines.join('\n'));
+        }
+      }
+    }
+
+    function addToCart(product, sizeLabel, numericPrice, qty) {
+      var existing = cart.find(function (c) {
+        return c.id === product.id && c.sizeLabel === sizeLabel;
+      });
+      if (existing) {
+        existing.qty = Math.min(50, existing.qty + qty);
+      } else {
+        cart.push({
+          id: product.id,
+          name: product.name,
+          sizeLabel: sizeLabel,
+          price: numericPrice,
+          qty: qty,
+        });
+      }
+      saveCart();
+      renderCart();
+    }
+
+    document.querySelectorAll('[data-quick-add]').forEach(function (btn) {
+      btn.addEventListener('click', function () {
+        var slug = btn.getAttribute('data-quick-add');
+        var product = productsData.find(function (p) {
+          return p.slug === slug;
+        });
+        if (!product) return;
+        var rawSizes = (product.nutritionInfo || []).filter(function (n) {
+          return String(n.label).toLowerCase() !== 'berat bersih';
+        });
+        var firstSize = rawSizes[0] || { label: 'Standar', value: product.priceFormatted };
+        var numericPrice = parseRupiah(firstSize.value) || product.price;
+        addToCart(product, firstSize.label, numericPrice, 1);
+
+        var orig = btn.innerHTML;
+        btn.textContent = '✓ Ditambahkan';
+        setTimeout(function () {
+          btn.innerHTML = orig;
+        }, 1100);
+      });
+    });
+
+    if (modalAddCartBtn) {
+      modalAddCartBtn.addEventListener('click', function () {
+        if (!currentProduct) return;
+        var chosen = currentSizes[selectedSizeIdx] || {
+          label: 'Standar',
+          value: currentProduct.priceFormatted,
+          numericPrice: currentProduct.price,
+        };
+        addToCart(currentProduct, chosen.label, chosen.numericPrice, currentQty);
+        closeModal();
+        if (cartModal) {
+          cartModal.classList.remove('hidden');
+          document.body.classList.add('overflow-hidden');
+        }
+      });
+    }
+
+    if (floatingCartBtn && cartModal) {
+      floatingCartBtn.addEventListener('click', function () {
+        cartModal.classList.remove('hidden');
+        document.body.classList.add('overflow-hidden');
+      });
+    }
+    if (closeCartBtn && cartModal) {
+      closeCartBtn.addEventListener('click', function () {
+        cartModal.classList.add('hidden');
+        document.body.classList.remove('overflow-hidden');
+      });
+      cartModal.addEventListener('click', function (e) {
+        if (e.target === cartModal) {
+          cartModal.classList.add('hidden');
+          document.body.classList.remove('overflow-hidden');
+        }
+      });
+    }
+    if (clearCartBtn) {
+      clearCartBtn.addEventListener('click', function () {
+        cart = [];
+        saveCart();
+        renderCart();
+      });
+    }
+
+    renderCart();
   })();
 </script>
+
